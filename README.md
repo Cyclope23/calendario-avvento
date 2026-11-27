@@ -7,6 +7,8 @@ Gli studenti aprono la casella del giorno, leggono l'attività e la consegnano s
 Le caselle si aprono **solo quando lo decide il server**: cambiare la data del PC, modificare la pagina
 o chiamare le API a mano non serve a nulla.
 
+**Sito:** https://calendario-avvento-six.vercel.app
+
 ![Il calendario con alcune caselle aperte](docs/calendario.jpg)
 
 | Scelta di classe e disciplina | Dettaglio dell'attività | Su telefono |
@@ -148,8 +150,9 @@ Variabili d'ambiente (vedi [`.env.example`](.env.example)):
 **Su Vercel** (consigliato: HTTPS incluso, nessun server da custodire): importa questo repository, imposta
 `ADMIN_PASSWORD`, poi crea uno store **Blob con accesso privato** (Storage → Blob) e collegalo al progetto.
 La variabile `BLOB_READ_WRITE_TOKEN` viene aggiunta in automatico e l'app la usa al posto del file locale.
-Questa modalità segue l'API ufficiale ma **non è ancora stata provata dal vivo**: dopo il primo deploy fai
-una pubblicazione di prova dalla console.
+Con la CLI: `vercel link`, `vercel blob create-store <nome> --access private --region fra1 --yes`,
+`vercel env add ADMIN_PASSWORD --environment production --sensitive`. Collegando il repository GitHub,
+ogni push su `main` aggiorna il sito. Le funzioni girano a Francoforte (`vercel.json`).
 
 **Su un server proprio** (PC della scuola, VPS, Docker): `npm run build && npm start`.
 Le attività finiscono in `data/attivita.json`: la cartella deve essere scrivibile e sopravvivere ai riavvii.
