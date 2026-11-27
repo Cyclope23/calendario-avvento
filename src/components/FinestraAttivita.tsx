@@ -2,8 +2,18 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { INFO_CLASSI, INFO_DISCIPLINE, SORPRESE, TIPI, type Disciplina, type TipoAttivita } from "@/lib/config";
+import { leggiMemoria, scriviMemoria } from "@/lib/cliente";
+import {
+  INFO_CLASSI,
+  INFO_DISCIPLINE,
+  SORPRESE,
+  TIPI,
+  type Disciplina,
+  type TipoAttivita,
+  type TipoScherzo,
+} from "@/lib/config";
 import stili from "./FinestraAttivita.module.css";
+import Scherzo from "./Scherzo";
 
 interface Attivita {
   titolo: string;
@@ -11,6 +21,9 @@ interface Attivita {
   descrizioneHtml: string;
   consegna: string | null;
   link: string | null;
+  /** Presenti solo per le caselle scherzo. */
+  scherzo?: TipoScherzo;
+  foto?: string[];
 }
 
 type Fase =
@@ -39,6 +52,16 @@ interface Props {
 
 const AL_CENTRO = { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 };
 
+/** Scherzi già visti su questo dispositivo: alla riapertura si mostra subito il finale. */
+function scherziVisti(): string[] {
+  try {
+    const v: unknown = JSON.parse(leggiMemoria("avvento:scherzi-visti") ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Emoji animata (Google Noto, CC BY 4.0); con "riduci movimento" resta quella statica. */
 function Adesivo({ giorno, className }: { giorno: number; className: string }) {
   const sorpresa = SORPRESE[giorno - 1];
@@ -60,6 +83,10 @@ export default function FinestraAttivita({ classe, disciplina, giorno, anteprima
   const dialogo = useRef<HTMLDialogElement>(null);
   const [fase, setFase] = useState<Fase>({ tipo: "attesa" });
   const [chiudendo, setChiudendo] = useState(false);
+  /** Per le caselle scherzo: diventa vero dopo il colpo di scena. */
+  const [rivelato, setRivelato] = useState(false);
+  const chiaveScherzo = `${classe}|${disciplina}|${giorno}`;
+  const [giaVisto] = useState(() => scherziVisti().includes(chiaveScherzo));
   const fermo = useReducedMotion();
   const rifiuto = useRef(onRifiuto);
 
@@ -116,6 +143,18 @@ export default function FinestraAttivita({ classe, disciplina, giorno, anteprima
       : { opacity: 0, scale: 0.94, x: 0, y: 26, rotate: 0 };
 
   const info = fase.tipo === "pronta" ? TIPI[fase.attivita.tipo] : null;
+  const scherzo = fase.tipo === "pronta" && fase.attivita.tipo === "scherzo" ? (fase.attivita.scherzo ?? "grinch") : null;
+  const inganno = scherzo !== null && !rivelato; // lo scherzo è ancora in corso: non svelare nulla
+  const foto =
+    fase.tipo === "pronta"
+      ? (fase.attivita.foto ?? []).map((nome) => `/api/foto?nome=${encodeURIComponent(nome)}`)
+      : [];
+
+  const alRivelato = () => {
+    setRivelato(true);
+    const visti = scherziVisti();
+    if (!visti.includes(chiaveScherzo)) scriviMemoria("avvento:scherzi-visti", JSON.stringify([...visti, chiaveScherzo].slice(-200)));
+  };
 
   return (
     <dialog
@@ -162,14 +201,14 @@ export default function FinestraAttivita({ classe, disciplina, giorno, anteprima
                 {INFO_DISCIPLINE[disciplina].nome}
               </span>
               {info && (
-                <span className={stili.tipo}>
-                  {info.icona} {info.etichetta}
-                </span>
+                <span className={stili.tipo}>{inganno ? "⚠️ Urgente" : `${info.icona} ${info.etichetta}`}</span>
               )}
             </p>
             <h2 id="titolo-attivita">
               {fase.tipo === "pronta"
-                ? fase.attivita.titolo
+                ? scherzo && !inganno
+                  ? "Giorno libero!"
+                  : fase.attivita.titolo
                 : fase.tipo === "vuota"
                   ? "Giorno libero!"
                   : fase.tipo === "errore"
@@ -177,7 +216,7 @@ export default function FinestraAttivita({ classe, disciplina, giorno, anteprima
                     : `Casella ${giorno}`}
             </h2>
           </div>
-          {fase.tipo === "pronta" && <Adesivo giorno={giorno} className={stili.adesivo} />}
+          {fase.tipo === "pronta" && !scherzo && <Adesivo giorno={giorno} className={stili.adesivo} />}
         </header>
 
         {fase.tipo === "attesa" && (
@@ -203,7 +242,17 @@ export default function FinestraAttivita({ classe, disciplina, giorno, anteprima
           </div>
         )}
 
-        {fase.tipo === "pronta" && info && (
+        {fase.tipo === "pronta" && scherzo && (
+          <Scherzo
+            variante={scherzo}
+            messaggioHtml={fase.attivita.descrizioneHtml}
+            foto={foto}
+            giaVisto={giaVisto}
+            onRivelato={alRivelato}
+          />
+        )}
+
+        {fase.tipo === "pronta" && info && !scherzo && (
           <>
             {/* HTML generato dal server a partire dal Markdown, con l'HTML grezzo disattivato */}
             <div className="prosa" dangerouslySetInnerHTML={{ __html: fase.attivita.descrizioneHtml }} />

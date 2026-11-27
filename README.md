@@ -23,6 +23,8 @@ o chiamare le API a mano non serve a nulla.
 - **Per i docenti** — console protetta da password: si carica un file JSON, il sistema lo controlla
   (errori spiegati attività per attività), mostra l'anteprima e pubblica. Tabella di ciò che è caricato,
   anteprima del calendario simulando un giorno qualsiasi, copia di sicurezza scaricabile.
+- **Caselle scherzo** — una finta verifica a sorpresa, un errore di sistema, il Grinch che ruba il compito…
+  e poi «Scherzetto! Giorno libero», volendo con le facce dei prof.
 - **Atmosfera natalizia** — neve che scansa il mouse, luci, slitta, aurora, villaggio innevato, caselle che
   si inclinano in 3D e si aprono con coriandoli e fiocchi, lettera che esce dalla casella, emoji animate,
   fuochi d'artificio a Natale. E qualche sorpresa nascosta per chi studia informatica. 😉
@@ -110,7 +112,7 @@ All'inizio il calendario è vuoto: entra in `/admin` e carica `public/esempio-at
 | `classi` | sì | `"3"`, `"4"`, `"5"` (terze, quarte, quinte), anche più d'una; scorciatoia `"tutte"` |
 | `disciplina` | sì | `INFORMATICA`, `SISTEMI`, `TPSIT` — compare agli studenti solo se ha attività per la loro classe |
 | `titolo` | sì | testo |
-| `tipo` | sì | `esercizio`, `esercizio-pratico`, `esercizio-teorico`, `ricerca-word`, `ricerca-presentazione` |
+| `tipo` | sì | `esercizio`, `esercizio-pratico`, `esercizio-teorico`, `ricerca-word`, `ricerca-presentazione`, `scherzo` |
 | `descrizione` | sì | Markdown: testo unico oppure elenco di righe (titoli, grassetto, elenchi, tabelle, codice) |
 | `consegna` | no | che cosa deve consegnare lo studente |
 | `link` | no | indirizzo del compito su Teams (compare il pulsante «Apri la consegna») |
@@ -118,6 +120,37 @@ All'inizio il calendario è vuoto: entra in `/admin` e carica `public/esempio-at
 - `disciplina` e `classi` in cima al file valgono per le attività che non li ripetono.
 - Per la stessa classe, disciplina e giorno può esistere una sola attività.
 - Un esempio completo è in [`public/esempio-attivita.json`](public/esempio-attivita.json).
+
+### Caselle scherzo
+
+Una casella può nascondere uno scherzo invece di un compito: lo studente la apre, vede una finta
+brutta notizia animata e dopo qualche secondo arriva il colpo di scena — **«Scherzetto! Giorno libero»** —
+con coriandoli. Fino al giorno giusto resta segreta come tutte le altre.
+
+```json
+{
+  "giorno": 6,
+  "classi": ["tutte"],
+  "disciplina": "INFORMATICA",
+  "tipo": "scherzo",
+  "scherzo": "finta-verifica",
+  "titolo": "Verifica a sorpresa di Informatica",
+  "descrizione": "Ci siete cascati? Oggi **nessuna consegna**."
+}
+```
+
+| Campo | Obbligatorio | Valori |
+|---|---|---|
+| `scherzo` | no | `casuale` (predefinito), `finta-verifica`, `errore-di-sistema`, `compiti-infiniti`, `grinch`, `aggiornamento` |
+| `titolo` | no | la finta notizia mostrata all'inizio (se manca, ne viene usata una adatta allo scherzo) |
+| `descrizione` | no | messaggio mostrato dopo la rivelazione |
+| `foto` | no | quali foto dei docenti far comparire, es. `["rossi", "bianchi"]`; se manca, tutte quelle caricate |
+
+**Foto dei docenti.** Dalla console (sezione «Foto dei docenti») si caricano ritagli del volto, meglio in PNG
+con sfondo trasparente: durante lo scherzo i prof «sbucano» a controllare e nel finale compaiono col cappello
+di Babbo Natale. Le foto non stanno in questo repository: vivono nell'archivio privato insieme alle attività
+e si possono sostituire o eliminare in ogni momento. In locale basta metterle nella cartella `data/`
+(`data/rossi.png` → foto `rossi`).
 
 ## Perché gli studenti non possono aprire le caselle in anticipo
 
@@ -193,13 +226,16 @@ src/lib/validazione.ts   controllo del file JSON
 src/lib/archivio.ts      salvataggio: file locale oppure Vercel Blob
 src/lib/auth.ts          accesso docenti
 src/lib/config.ts        classi e discipline: si cambiano qui
-src/app/api/             API (stato, attività, discipline, console docenti)
+src/lib/foto.ts          foto dei docenti per gli scherzi (archivio privato)
+src/app/api/             API (stato, attività, discipline, foto, console docenti)
+src/components/Scherzo.tsx   le caselle scherzo
 src/components/          interfaccia, effetti natalizi, sorprese
 public/emoji/            emoji animate
 ```
 
 ## Riconoscimenti
 
+- Ideato e sviluppato dal Prof. Palma e dal Prof. Schiavo per i propri studenti.
 - Emoji animate: [Noto Emoji Animation](https://googlefonts.github.io/noto-emoji-animation/) di Google, licenza
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Caratteri: Berkshire Swash, Fraunces, Nunito e JetBrains Mono (SIL Open Font License), ospitati insieme all'app.

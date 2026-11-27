@@ -220,3 +220,62 @@ describe("spiegaErroreJson", () => {
     }
   });
 });
+
+describe("caselle scherzo", () => {
+  const scherzo = { giorno: 6, classi: ["tutte"], disciplina: "INFORMATICA", tipo: "scherzo" };
+
+  it("bastano giorno, classi e disciplina: titolo e descrizione sono facoltativi", () => {
+    const r = validaFile([scherzo]);
+    expect(r.ok).toBe(true);
+    expect(r.voci[0]).toMatchObject({ tipo: "scherzo", scherzo: "casuale", titolo: "", descrizione: "" });
+  });
+
+  it("accetta una variante precisa, la finta notizia e il messaggio finale", () => {
+    const r = validaFile([{ ...scherzo, scherzo: "Finta Verifica", titolo: "Verifica a sorpresa", descrizione: "Ci siete cascati?" }]);
+    expect(r.ok).toBe(true);
+    expect(r.voci[0]).toMatchObject({ scherzo: "finta-verifica", titolo: "Verifica a sorpresa", descrizione: "Ci siete cascati?" });
+  });
+
+  it("rifiuta una variante inesistente elencando quelle valide", () => {
+    const r = validaFile([{ ...scherzo, scherzo: "torta-in-faccia" }]);
+    expect(r.ok).toBe(false);
+    expect(r.errori[0].messaggio).toMatch(/grinch/);
+  });
+
+  it("foto: nomi normalizzati, senza doppioni; valori non validi rifiutati", () => {
+    const r = validaFile([{ ...scherzo, foto: ["Palma.png", "schiavo", "palma"] }]);
+    expect(r.voci[0].foto).toEqual(["palma", "schiavo"]);
+    expect(validaFile([{ ...scherzo, foto: ["../../etc/passwd", 42] }]).ok).toBe(false);
+  });
+
+  it("consegna e link non servono: ignorati con un avviso", () => {
+    const r = validaFile([{ ...scherzo, consegna: "file", link: "https://example.com" }]);
+    expect(r.ok).toBe(true);
+    expect(r.voci[0].consegna).toBeUndefined();
+    expect(r.avvisi).toHaveLength(1);
+  });
+
+  it("i campi degli scherzi su un'attività normale vengono ignorati con un avviso", () => {
+    const r = validaFile([{ ...base, scherzo: "grinch", foto: ["palma"] }]);
+    expect(r.ok).toBe(true);
+    expect(r.voci[0].scherzo).toBeUndefined();
+    expect(r.voci[0].foto).toBeUndefined();
+    expect(r.avvisi).toHaveLength(2);
+  });
+
+  it("un'attività normale richiede ancora titolo e descrizione", () => {
+    const r = validaFile([{ giorno: 1, classi: ["3"], disciplina: "TPSIT", tipo: "esercizio" }]);
+    expect(r.ok).toBe(false);
+    expect(r.errori.map((e) => e.campo)).toEqual(expect.arrayContaining(["titolo", "descrizione"]));
+  });
+
+  it("si salva, si esporta e si ricarica identica; conta come attività della disciplina", () => {
+    const voci = validaFile([{ ...scherzo, scherzo: "grinch", foto: ["palma"], descrizione: "Buon riposo" }]).voci;
+    const doc = applica(null, voci, "sostituisci", "2026-11-27T10:00:00.000Z").documento;
+    expect(trova(doc, "4", "INFORMATICA", 6)).toMatchObject({ tipo: "scherzo", scherzo: "grinch", foto: ["palma"] });
+    expect(disciplineConfigurate(doc)["5"]).toEqual(["INFORMATICA"]);
+    const ricaricato = validaFile(JSON.parse(JSON.stringify(esporta(doc))));
+    expect(ricaricato.ok).toBe(true);
+    expect(applica(null, ricaricato.voci, "sostituisci", "2026-11-27T10:00:00.000Z").documento.voci).toEqual(doc.voci);
+  });
+});

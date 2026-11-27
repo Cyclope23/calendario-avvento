@@ -1,0 +1,138 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { tipoArchivio } from "./archivio";
+import { normalizzaNomeFoto } from "./config";
+
+export { normalizzaNomeFoto };
+
+/**
+ * Foto dei docenti per le caselle scherzo (ritagli del volto, meglio con sfondo trasparente).
+ *
+ * Stesso principio delle attività: NON stanno nel repository né nella cartella pubblica.
+ *  - in locale: file immagine dentro la cartella dei dati (es. data/rossi.png)
+ *  - su Vercel: store Blob privato
+ * Si vedono negli scherzi e in un easter egg: arrivano al browser solo attraverso /api/foto.
+ */
+
+const PREFISSO_BLOB = "calendario-avvento/foto/";
+const DURATA_CACHE_MS = 15_000;
+export const PESO_MASSIMO_FOTO = 1_500_000;
+
+const TIPI_MIME: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  webp: "image/webp",
+};
+
+const NOME_VALIDO = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+/** Riconosce il formato dai primi byte del file (non ci si fida dell'estensione). */
+export function formatoImmagine(dati: Uint8Array): "png" | "jpg" | "webp" | null {
+  if (dati.length < 12) return null;
+  if (dati[0] === 0x89 && dati[1] === 0x50 && dati[2] === 0x4e && dati[3] === 0x47) return "png";
+  if (dati[0] === 0xff && dati[1] === 0xd8 && dati[2] === 0xff) return "jpg";
+  const testo = (da: number) => String.fromCharCode(...dati.slice(da, da + 4));
+  if (testo(0) === "RIFF" && testo(8) === "WEBP") return "webp";
+  return null;
+}
+
+function cartella(): string {
+  return process.env.AVVENTO_DATA_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), "data");
+}
+
+function accessoBlob(): "private" | "public" {
+  return process.env.AVVENTO_BLOB_ACCESS === "public" ? "public" : "private";
+}
+
+/** nome → percorso (file locale) o pathname (Blob) */
+let cache: { voci: Map<string, string>; letto: number } | null = null;
+
+async function indice(): Promise<Map<string, string>> {
+  if (cache && Date.now() - cache.letto < DURATA_CACHE_MS) return cache.voci;
+  const voci = new Map<string, string>();
+
+  if (tipoArchivio() === "blob") {
+    const { list } = await import("@vercel/blob");
+    const { blobs } = await list({ prefix: PREFISSO_BLOB, limit: 200 });
+    for (const b of blobs) {
+      const m = /^([a-z0-9-]+)\.(png|jpg|webp)$/.exec(b.pathname.slice(PREFISSO_BLOB.length));
+      if (m && NOME_VALIDO.test(m[1])) voci.set(m[1], b.pathname);
+    }
+  } else {
+    let file: string[] = [];
+    try {
+      file = await fs.readdir(/* turbopackIgnore: true */ cartella());
+    } catch {
+      /* cartella assente: nessuna foto */
+    }
+    for (const f of file.sort()) {
+      const m = /^(.+)\.(png|jpe?g|webp)$/i.exec(f);
+      const nome = m ? normalizzaNomeFoto(m[1]) : null;
+      if (nome && !voci.has(nome)) voci.set(nome, path.join(/* turbopackIgnore: true */ cartella(), f));
+    }
+  }
+
+  cache = { voci, letto: Date.now() };
+  return voci;
+}
+
+export async function elencaFoto(): Promise<string[]> {
+  return [...(await indice()).keys()].sort();
+}
+
+export async function leggiFoto(nome: string): Promise<{ tipo: string; dati: Uint8Array } | null> {
+  if (!NOME_VALIDO.test(nome)) return null;
+  const dove = (await indice()).get(nome);
+  if (!dove) return null;
+
+  let dati: Uint8Array;
+  if (tipoArchivio() === "blob") {
+    const { get } = await import("@vercel/blob");
+    const r = await get(dove, { access: accessoBlob() });
+    if (!r || r.statusCode !== 200 || !r.stream) return null;
+    dati = new Uint8Array(await new Response(r.stream).arrayBuffer());
+  } else {
+    try {
+      dati = new Uint8Array(await fs.readFile(/* turbopackIgnore: true */ dove));
+    } catch {
+      return null;
+    }
+  }
+
+  const formato = formatoImmagine(dati);
+  return formato ? { tipo: TIPI_MIME[formato], dati } : null;
+}
+
+export async function eliminaFoto(nome: string): Promise<boolean> {
+  const dove = (await indice()).get(nome);
+  if (!dove) return false;
+  if (tipoArchivio() === "blob") {
+    const { del } = await import("@vercel/blob");
+    await del(dove);
+  } else {
+    await fs.rm(/* turbopackIgnore: true */ dove, { force: true });
+  }
+  cache = null;
+  return true;
+}
+
+export async function salvaFoto(nome: string, dati: Uint8Array): Promise<void> {
+  const formato = formatoImmagine(dati);
+  if (!NOME_VALIDO.test(nome) || !formato) throw new Error("foto non valida");
+
+  await eliminaFoto(nome); // una sola foto per nome, anche se cambia formato
+
+  if (tipoArchivio() === "blob") {
+    const { put } = await import("@vercel/blob");
+    await put(`${PREFISSO_BLOB}${nome}.${formato}`, Buffer.from(dati), {
+      access: accessoBlob(),
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: TIPI_MIME[formato],
+    });
+  } else {
+    await fs.mkdir(/* turbopackIgnore: true */ cartella(), { recursive: true });
+    await fs.writeFile(path.join(/* turbopackIgnore: true */ cartella(), `${nome}.${formato}`), dati);
+  }
+  cache = null;
+}

@@ -494,6 +494,20 @@
   transform: scale(1.4);
 }
 
+/* le caselle scherzo si riconoscono dal colore */
+.griglia td button[data-scherzo] {
+  background: radial-gradient(circle at 32% 28%, #d9b3ff, #8b3fd9 60%, #4c1a85);
+}
+
+.notaScherzo {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.94rem;
+  background: rgba(139, 63, 217, 0.1);
+  border: 2px dashed rgba(139, 63, 217, 0.45);
+}
+
 /* ------------------------------ dettaglio ------------------------------ */
 
 .dettaglio {
@@ -576,4 +590,46 @@
   .modo {
     grid-template-columns: 1fr;
   }
+}
+
+/* ------------------------------ foto dei docenti ------------------------------ */
+
+.foto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.foto li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 120px;
+  padding: 10px 8px 8px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(90, 50, 10, 0.2);
+}
+
+.foto img {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+}
+
+.foto button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--rosso);
+  color: var(--rosso-scuro);
+  background: #fff;
+  cursor: pointer;
 }

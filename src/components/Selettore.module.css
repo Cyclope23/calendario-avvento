@@ -521,6 +521,11 @@
   margin: 0 0 6px;
 }
 
+.firma {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
 .piede a {
   font-size: 0.82rem;
   color: rgba(207, 224, 247, 0.75);

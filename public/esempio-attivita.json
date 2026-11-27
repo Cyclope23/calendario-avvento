@@ -3,7 +3,9 @@
     {
       "giorno": 1,
       "disciplina": "INFORMATICA",
-      "classi": ["3"],
+      "classi": [
+        "3"
+      ],
       "titolo": "Il contatore di regali",
       "tipo": "esercizio-pratico",
       "descrizione": [
@@ -41,7 +43,9 @@
     {
       "giorno": 2,
       "disciplina": "INFORMATICA",
-      "classi": ["3"],
+      "classi": [
+        "3"
+      ],
       "titolo": "Bug sotto l'albero",
       "tipo": "esercizio-teorico",
       "descrizione": [
@@ -65,7 +69,9 @@
     {
       "giorno": 3,
       "disciplina": "INFORMATICA",
-      "classi": ["tutte"],
+      "classi": [
+        "tutte"
+      ],
       "titolo": "L'albero in ASCII",
       "tipo": "esercizio-pratico",
       "descrizione": [
@@ -86,9 +92,26 @@
       "consegna": "Codice sorgente nel linguaggio che preferisci"
     },
     {
+      "giorno": 4,
+      "disciplina": "INFORMATICA",
+      "classi": [
+        "tutte"
+      ],
+      "tipo": "scherzo",
+      "scherzo": "finta-verifica",
+      "titolo": "Verifica a sorpresa di Informatica",
+      "descrizione": [
+        "Ci siete cascati? 😄",
+        "",
+        "Oggi **nessuna consegna**: ricaricate le batterie, domani si riparte."
+      ]
+    },
+    {
       "giorno": 1,
       "disciplina": "SISTEMI",
-      "classi": ["4"],
+      "classi": [
+        "4"
+      ],
       "titolo": "La rete del Polo Nord",
       "tipo": "ricerca-word",
       "descrizione": [
@@ -108,7 +131,9 @@
     {
       "giorno": 2,
       "disciplina": "SISTEMI",
-      "classi": ["4"],
+      "classi": [
+        "4"
+      ],
       "titolo": "Ping alla slitta",
       "tipo": "esercizio-pratico",
       "descrizione": [
@@ -130,7 +155,9 @@
     {
       "giorno": 1,
       "disciplina": "TPSIT",
-      "classi": ["5"],
+      "classi": [
+        "5"
+      ],
       "titolo": "Il viaggio di una letterina",
       "tipo": "ricerca-presentazione",
       "descrizione": [
@@ -149,7 +176,9 @@
     {
       "giorno": 2,
       "disciplina": "TPSIT",
-      "classi": ["5"],
+      "classi": [
+        "5"
+      ],
       "titolo": "Elfi concorrenti",
       "tipo": "esercizio-pratico",
       "descrizione": [

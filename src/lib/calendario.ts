@@ -65,7 +65,8 @@ export function costruisciStato(
     const voce = trova(doc, classe, disciplina, giorno);
     caselle.push(
       voce
-        ? { giorno, aperta: true, titolo: voce.titolo, tipo: voce.tipo }
+        ? // per gli scherzi il titolo vero (la finta notizia) non si anticipa nella casella
+          { giorno, aperta: true, titolo: voce.tipo === "scherzo" ? "Giorno libero!" : voce.titolo, tipo: voce.tipo }
         : { giorno, aperta: true, vuota: true },
     );
   }

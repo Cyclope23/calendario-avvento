@@ -1,5 +1,6 @@
 import { archivioScrivibile, modificaArchivio } from "@/lib/archivio";
 import { applica, type ModoCaricamento } from "@/lib/attivita";
+import { elencaFoto } from "@/lib/foto";
 import { erroreServer, json, soloAdmin } from "@/lib/http";
 import { markdownInHtml } from "@/lib/markdown";
 import { LIMITI, spiegaErroreJson, validaFile } from "@/lib/validazione";
@@ -44,6 +45,24 @@ export async function POST(request: Request) {
   }
 
   const esito = validaFile(dati);
+
+  // foto citate nelle caselle scherzo ma non ancora caricate: avviso (non errore, si possono caricare dopo)
+  const citate = [...new Set(esito.voci.flatMap((v) => v.foto ?? []))];
+  if (citate.length) {
+    try {
+      const caricate = await elencaFoto();
+      const mancanti = citate.filter((n) => !caricate.includes(n));
+      if (mancanti.length) {
+        esito.avvisi.push({
+          voce: null,
+          campo: "foto",
+          messaggio: `Foto non ancora caricate: ${mancanti.join(", ")}. Caricale dalla sezione «Foto dei docenti», altrimenti lo scherzo parte senza.`,
+        });
+      }
+    } catch {
+      /* elenco foto non disponibile: il controllo è solo di cortesia */
+    }
+  }
   const caselle = esito.voci.reduce((n, v) => n + v.classi.length, 0);
 
   if (!esito.ok || corpo.pubblica !== true) {
@@ -61,7 +80,9 @@ export async function POST(request: Request) {
         tipo: v.tipo,
         consegna: v.consegna ?? null,
         link: v.link ?? null,
-        descrizioneHtml: markdownInHtml(v.descrizione),
+        scherzo: v.scherzo ?? null,
+        foto: v.foto ?? null,
+        descrizioneHtml: v.descrizione ? markdownInHtml(v.descrizione) : "",
       })),
     });
   }

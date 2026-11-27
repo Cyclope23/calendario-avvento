@@ -28,6 +28,7 @@ const ALBERO = `
  *  - digitare "sudo" → terminale degli elfi
  *  - digitare "hohoho" → passa la slitta
  *  - digitare "neve" → bufera
+ *  - digitare "prof" → Babbo Natale e l'elfo sfilano con le facce dei docenti
  *  - un saluto nella console del browser per chi apre gli strumenti di sviluppo
  */
 let salutato = false;
@@ -65,6 +66,7 @@ export default function UovaDiPasqua() {
           konami = 0;
           emetti("bufera");
           emetti("slitta");
+          emetti("parata");
           cannoni();
           suona("jingle");
           avvisa("Codice Konami! +30 vite e una bufera di neve.", "🎮");
@@ -84,6 +86,9 @@ export default function UovaDiPasqua() {
           emetti("slitta");
           suona("jingle");
           avvisa("Ho ho ho! Slitta in decollo dalla pista 25.", "🎅");
+        } else if (digitato.endsWith("prof")) {
+          digitato = "";
+          emetti("parata");
         } else if (digitato.endsWith("neve")) {
           digitato = "";
           emetti("bufera");

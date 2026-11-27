@@ -36,7 +36,7 @@ function esegui(riga: string): Esito | null {
         "  date               ora del server (l'unica che conta)",
         "  apri <giorno>      prova ad aprire una casella",
         "  sudo <comando>     …prova pure",
-        "  neve | slitta | stella | jingle",
+        "  neve | slitta | stella | jingle | prof",
         "  ping polo-nord     controlla la connessione",
         "  whoami | clear | exit",
       ].join("\n");
@@ -108,6 +108,10 @@ function esegui(riga: string): Esito | null {
     case "hohoho":
       emetti("slitta");
       return "Ho ho ho! Slitta autorizzata al decollo.";
+    case "prof":
+    case "elfi":
+      emetti("parata");
+      return "Attenzione: docenti in transito sul fondo dello schermo.";
     case "stella":
       emetti("stella");
       return "Stella cadente lanciata. Esprimi un desiderio.";

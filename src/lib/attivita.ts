@@ -9,6 +9,10 @@ export interface Voce {
   tipo: TipoAttivita;
   consegna?: string;
   link?: string;
+  /** Solo per le caselle scherzo. */
+  scherzo?: string;
+  /** Solo per le caselle scherzo: foto dei docenti da mostrare (assente = tutte quelle caricate). */
+  foto?: string[];
 }
 
 /** Il documento salvato: una voce per ogni (classe, disciplina, giorno). */
@@ -61,6 +65,8 @@ function contenuto(v: VoceFile | Voce): Voce {
     tipo: v.tipo,
     ...(v.consegna ? { consegna: v.consegna } : {}),
     ...(v.link ? { link: v.link } : {}),
+    ...(v.scherzo ? { scherzo: v.scherzo } : {}),
+    ...(v.foto ? { foto: [...v.foto] } : {}),
   };
 }
 
@@ -131,9 +137,11 @@ export function esporta(doc: Documento | null): { attivita: Array<Record<string,
       giorno: g.giorno,
       disciplina: g.disciplina,
       classi: CLASSI.filter((c) => g.classi.includes(c)),
-      titolo: g.voce.titolo,
+      ...(g.voce.titolo ? { titolo: g.voce.titolo } : {}),
       tipo: g.voce.tipo,
-      descrizione: g.voce.descrizione.split("\n"),
+      ...(g.voce.scherzo ? { scherzo: g.voce.scherzo } : {}),
+      ...(g.voce.foto ? { foto: g.voce.foto } : {}),
+      ...(g.voce.descrizione ? { descrizione: g.voce.descrizione.split("\n") } : {}),
       ...(g.voce.consegna ? { consegna: g.voce.consegna } : {}),
       ...(g.voce.link ? { link: g.voce.link } : {}),
     })),

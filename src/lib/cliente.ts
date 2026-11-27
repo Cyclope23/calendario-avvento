@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
    (solo preferenze estetiche: NON decide mai cosa è sbloccato) e suoni.
    ------------------------------------------------------------------ */
 
-export type NomeEvento = "bufera" | "slitta" | "stella" | "terminale";
+export type NomeEvento = "bufera" | "slitta" | "stella" | "terminale" | "parata";
 
 export function emetti(nome: NomeEvento): void {
   window.dispatchEvent(new CustomEvent(`avvento:${nome}`));

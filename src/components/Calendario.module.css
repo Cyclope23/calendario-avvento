@@ -764,6 +764,11 @@
   color: var(--oro);
 }
 
+.firma {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
 .sussurro {
   font-size: 0.8rem;
   opacity: 0.72;

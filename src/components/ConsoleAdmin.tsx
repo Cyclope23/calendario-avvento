@@ -9,9 +9,11 @@ import {
   INFO_CLASSI,
   INFO_DISCIPLINE,
   percorsoCalendario,
+  SCHERZI,
   TIPI,
   type Disciplina,
   type TipoAttivita,
+  type TipoScherzo,
 } from "@/lib/config";
 import stili from "./ConsoleAdmin.module.css";
 
@@ -27,6 +29,12 @@ interface VoceElenco {
   giorno: number;
   titolo: string;
   tipo: TipoAttivita;
+  scherzo?: string | null;
+}
+
+/** Nome leggibile della variante di scherzo ("casuale" = scelta automatica). */
+function nomeScherzo(v: string | null | undefined): string {
+  return v && v in SCHERZI ? SCHERZI[v as TipoScherzo].nome : "scelta casuale";
 }
 
 interface Dati {
@@ -62,6 +70,7 @@ interface VoceAnteprima {
   tipo: TipoAttivita;
   consegna: string | null;
   link: string | null;
+  scherzo?: string | null;
   descrizioneHtml: string;
 }
 
@@ -252,6 +261,7 @@ function Pannello({ onUscita }: { onUscita: () => void }) {
 
       {dati && <Copertura dati={dati} onCella={setCella} />}
       {dati && <Anteprima />}
+      <FotoDocenti scrivibile={dati?.scrivibile ?? true} />
 
       <section className={stili.scheda}>
         <h2>Copie e pulizia</h2>
@@ -476,7 +486,7 @@ function Caricamento({ scrivibile, onPubblicato }: { scrivibile: boolean; onPubb
                 <summary>
                   <span className={stili.giorno}>{v.giorno}</span>
                   <span>
-                    <b>{v.titolo}</b>
+                    <b>{v.titolo || `Casella scherzo: ${nomeScherzo(v.scherzo)}`}</b>
                     <small>
                       {INFO_DISCIPLINE[v.disciplina].nome} · {v.classi.map((c) => INFO_CLASSI[c].ordinale).join(", ")} ·{" "}
                       {TIPI[v.tipo].icona}{" "}
@@ -485,6 +495,13 @@ function Caricamento({ scrivibile, onPubblicato }: { scrivibile: boolean; onPubb
                   </span>
                 </summary>
                 <div className={stili.carta}>
+                  {v.tipo === "scherzo" && (
+                    <p className={stili.notaScherzo}>
+                      🃏 <b>Casella scherzo — {nomeScherzo(v.scherzo)}.</b> Lo studente vede prima la finta notizia
+                      {v.titolo ? <> («{v.titolo}»)</> : null}, poi «Scherzetto! Giorno libero»
+                      {v.descrizioneHtml ? " seguito dal messaggio qui sotto." : "."} Provala dall&rsquo;anteprima del calendario.
+                    </p>
+                  )}
                   <div className="prosa" dangerouslySetInnerHTML={{ __html: v.descrizioneHtml }} />
                   <p className={stili.consegna}>
                     <b>Cosa consegnare:</b> {v.consegna ?? TIPI[v.tipo].output}
@@ -578,7 +595,8 @@ function Copertura({ dati, onCella }: { dati: Dati; onCella: (v: VoceElenco) => 
                         {v ? (
                           <button
                             type="button"
-                            title={`${g} dicembre — ${v.titolo}`}
+                            data-scherzo={v.tipo === "scherzo" || undefined}
+                            title={`${g} dicembre — ${v.tipo === "scherzo" ? "🃏 scherzo: " + nomeScherzo(v.scherzo) : v.titolo}`}
                             aria-label={`Classe ${classe}, ${disciplina}, giorno ${g}: ${v.titolo}`}
                             onClick={() => onCella(v)}
                           />
@@ -655,6 +673,12 @@ function DettaglioCella({
           {TIPI[voce.tipo].etichetta}
         </p>
         <h2>{voce.titolo}</h2>
+        {voce.tipo === "scherzo" && (
+          <p className={stili.notaScherzo}>
+            🃏 <b>Casella scherzo — {nomeScherzo(voce.scherzo)}.</b> Per vederla in azione apri l&rsquo;anteprima del
+            calendario e clicca la casella del giorno {voce.giorno}.
+          </p>
+        )}
         {html === null ? <p>Carico…</p> : <div className="prosa" dangerouslySetInnerHTML={{ __html: html }} />}
         <p className={stili.consegna}>
           <b>Cosa consegnare:</b> {consegna ?? TIPI[voce.tipo].output}
@@ -729,6 +753,103 @@ function Anteprima() {
           Apri l&rsquo;anteprima ↗
         </a>
       </div>
+    </section>
+  );
+}
+
+/* ================================= foto dei docenti ================================= */
+
+function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
+  const [foto, setFoto] = useState<string[] | null>(null);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [attesa, setAttesa] = useState(false);
+  const [versione, setVersione] = useState(0); // per ricaricare le miniature dopo una sostituzione
+  const campo = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    void chiama<{ foto?: string[] }>("/api/admin/foto").then((r) => {
+      if (vivo) setFoto(r.dati?.foto ?? []);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  const carica = async (elenco: FileList | null) => {
+    if (!elenco?.length) return;
+    setErrore(null);
+    setAttesa(true);
+    for (const file of Array.from(elenco)) {
+      if (file.size > 1_500_000) {
+        setErrore(`«${file.name}» supera 1,5 MB: riducila e riprova.`);
+        continue;
+      }
+      const byte = new Uint8Array(await file.arrayBuffer());
+      let binario = "";
+      for (let i = 0; i < byte.length; i += 0x8000) binario += String.fromCharCode(...byte.subarray(i, i + 0x8000));
+      const r = await chiama<{ foto?: string[]; messaggio?: string }>(
+        "/api/admin/foto",
+        invioJson("POST", { nome: file.name, dati: btoa(binario) }),
+      );
+      if (r.ok && r.dati?.foto) setFoto(r.dati.foto);
+      else setErrore(`«${file.name}»: ${r.dati?.messaggio ?? "caricamento non riuscito."}`);
+    }
+    setVersione((v) => v + 1);
+    setAttesa(false);
+    if (campo.current) campo.current.value = "";
+  };
+
+  const elimina = async (nome: string) => {
+    if (!window.confirm(`Eliminare la foto «${nome}»?`)) return;
+    const r = await chiama<{ foto?: string[] }>("/api/admin/foto", invioJson("DELETE", { nome }));
+    if (r.dati?.foto) setFoto(r.dati.foto);
+  };
+
+  return (
+    <section className={stili.scheda}>
+      <h2>Foto dei docenti per le caselle scherzo</h2>
+      <p className={stili.nota}>
+        Ritagli del volto (meglio in PNG con sfondo trasparente, massimo 1,5 MB): negli scherzi i prof «sbucano» a
+        controllare e nel finale compaiono col cappello di Babbo Natale. Il nome del file diventa il nome della foto
+        (<code>rossi.png</code> → <code>rossi</code>). Compaiono anche in un easter egg sempre
+        attivo (digitando <code>prof</code>): non caricare foto che non vuoi mostrare agli studenti.
+      </p>
+
+      {foto && foto.length > 0 && (
+        <ul className={stili.foto}>
+          {foto.map((nome) => (
+            <li key={nome}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura servita dall'API docenti */}
+              <img src={`/api/admin/foto?nome=${encodeURIComponent(nome)}&v=${versione}`} alt={`Foto ${nome}`} />
+              <code>{nome}</code>
+              <button type="button" onClick={() => void elimina(nome)} aria-label={`Elimina la foto ${nome}`}>
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {foto?.length === 0 && <p className={stili.nota}>Nessuna foto caricata: gli scherzi funzionano lo stesso, senza volti.</p>}
+
+      {errore && (
+        <p className={stili.errore} role="alert">
+          {errore}
+        </p>
+      )}
+
+      <label className={stili.secondario}>
+        <input
+          ref={campo}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          multiple
+          hidden
+          disabled={attesa || !scrivibile}
+          onChange={(e) => void carica(e.target.files)}
+        />
+        {attesa ? "Carico…" : "＋ Aggiungi foto"}
+      </label>
     </section>
   );
 }
@@ -813,6 +934,27 @@ function Guida() {
               <td>
                 Testo in <b>Markdown</b> (titoli <code>##</code>, <code>**grassetto**</code>, elenchi, tabelle, blocchi
                 di codice). Può essere un testo unico oppure un elenco di righe, più comodo da scrivere.
+              </td>
+            </tr>
+            <tr>
+              <th>scherzo</th>
+              <td>
+                Solo con <code>&quot;tipo&quot;: &quot;scherzo&quot;</code> (casella scherzo: finta brutta notizia, poi
+                «Giorno libero»). Valori: <code>casuale</code>
+                {(Object.keys(SCHERZI) as TipoScherzo[]).map((s) => (
+                  <span key={s}>
+                    , <code>{s}</code>
+                  </span>
+                ))}
+                . In queste caselle <code>titolo</code> (la finta notizia) e <code>descrizione</code> (messaggio finale)
+                sono facoltativi.
+              </td>
+            </tr>
+            <tr>
+              <th>foto</th>
+              <td>
+                Solo per le caselle scherzo, facoltativo: quali foto dei docenti far comparire, es.{" "}
+                <code>[&quot;rossi&quot;, &quot;bianchi&quot;]</code>. Se manca, compaiono tutte quelle caricate.
               </td>
             </tr>
             <tr>

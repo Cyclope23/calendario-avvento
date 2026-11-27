@@ -3,6 +3,7 @@ import { Berkshire_Swash, Fraunces, JetBrains_Mono, Nunito } from "next/font/goo
 import Avvisi from "@/components/Avvisi";
 import Luci from "@/components/Luci";
 import Neve from "@/components/Neve";
+import Parata from "@/components/Parata";
 import Scena from "@/components/Scena";
 import UovaDiPasqua from "@/components/UovaDiPasqua";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Luci />
           {children}
         </div>
+        <Parata />
         <Avvisi />
         <UovaDiPasqua />
       </body>

@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 
     const voci = Object.entries(doc.voci).flatMap(([k, v]) => {
       const info = leggiChiave(k);
-      return info ? [{ ...info, titolo: v.titolo, tipo: v.tipo }] : [];
+      return info ? [{ ...info, titolo: v.titolo || "Casella scherzo", tipo: v.tipo, scherzo: v.scherzo ?? null }] : [];
     });
 
     return json({

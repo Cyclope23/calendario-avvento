@@ -1,0 +1,539 @@
+.scherzo {
+  min-height: 250px;
+}
+
+/* ============================ 1. finta verifica ============================ */
+
+.verifica {
+  padding: 16px clamp(12px, 3vw, 22px) 20px;
+  border-radius: 14px;
+  border: 3px solid var(--rosso);
+  background: repeating-linear-gradient(135deg, rgba(196, 30, 58, 0.06) 0 14px, transparent 14px 28px), #fff;
+  animation: trema 0.5s linear 3;
+}
+
+.allarme {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--rosso);
+  animation: lampeggia 0.9s steps(2) infinite;
+}
+
+.verifica ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 1.04rem;
+}
+
+.verifica li {
+  margin: 5px 0;
+}
+
+.timer {
+  margin: 14px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.timer b {
+  display: inline-block;
+  min-width: 1.6em;
+  font-family: var(--font-numeri);
+  font-size: 1.5rem;
+  color: var(--rosso);
+}
+
+.bottoni {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 26px 0 10px; /* spazio perché il pulsante possa scappare */
+}
+
+.accetto,
+.rifiuto,
+.rivedi {
+  min-height: 46px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.accetto {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  border: 2px solid var(--oro);
+  background: linear-gradient(180deg, #2fa56f, var(--verde));
+  box-shadow: 0 4px 0 var(--verde-scuro);
+  touch-action: none;
+}
+
+.rifiuto {
+  color: var(--rosso-scuro);
+  border: 2px dashed var(--rosso);
+  background: #fff;
+}
+
+/* ============================ 2. errore di sistema ============================ */
+
+.schermataBlu {
+  padding: clamp(18px, 4vw, 30px);
+  border-radius: 12px;
+  color: #fff;
+  font-family: var(--font-codice);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  background: #0b5fd0;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+  animation: disturbo 2.6s steps(1) infinite;
+}
+
+.schermataBlu p {
+  margin: 0 0 10px;
+}
+
+.faccina {
+  font-size: clamp(3.4rem, 14vw, 5.6rem);
+  line-height: 1;
+}
+
+.percento {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.codice {
+  margin-top: 16px !important;
+  font-size: 0.78rem;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+/* ============================ 3. compiti infiniti ============================ */
+
+.compiti {
+  padding: 14px clamp(12px, 3vw, 20px);
+  border-radius: 14px;
+  border: 2px solid rgba(90, 50, 10, 0.3);
+  background: #fff;
+}
+
+.compiti[data-tanti] {
+  animation: trema 0.45s linear infinite;
+}
+
+.compiti[data-troppi] {
+  animation-duration: 0.22s;
+  border-color: var(--rosso);
+}
+
+.contatore {
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+
+.contatore b {
+  display: inline-block;
+  min-width: 1.5em;
+  font-family: var(--font-numeri);
+  font-size: 1.7rem;
+  color: var(--rosso);
+}
+
+.compiti ol {
+  max-height: 230px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.compiti li {
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.compiti li:nth-child(odd) {
+  background: rgba(196, 30, 58, 0.07);
+}
+
+.compiti li span {
+  font-weight: 900;
+  color: var(--rosso);
+}
+
+/* ============================ 4. Grinch ============================ */
+
+.grinch {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 10px 0 0;
+  overflow: hidden;
+}
+
+.foglio {
+  display: grid;
+  gap: 10px;
+  width: min(300px, 80%);
+  padding: 18px;
+  border-radius: 10px;
+  background: #fff;
+  border: 2px solid rgba(90, 50, 10, 0.3);
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.6);
+}
+
+.foglio b {
+  font-family: var(--font-numeri);
+  color: var(--verde-scuro);
+}
+
+.foglio span {
+  display: block;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(90, 50, 10, 0.2);
+}
+
+.foglio span:nth-of-type(2) {
+  width: 82%;
+}
+
+.foglio span:nth-of-type(4) {
+  width: 58%;
+}
+
+.ladro {
+  position: absolute;
+  top: 34px;
+  right: 6%;
+  font-size: clamp(4rem, 16vw, 6rem);
+  line-height: 1;
+  /* il diavoletto viola diventa verde Grinch */
+  filter: hue-rotate(205deg) saturate(1.6) drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35));
+}
+
+.didascalia {
+  margin: 18px 0 4px;
+  min-height: 1.6em;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+/* ============================ 5. aggiornamento ============================ */
+
+.aggiornamento {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(20px, 5vw, 34px) clamp(14px, 3vw, 24px);
+  border-radius: 12px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(180deg, #0a57c2, #063f8f);
+}
+
+.aggiornamento p {
+  margin: 0;
+}
+
+.grande {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.rotella {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 5px dotted #fff;
+  animation: gira 1.4s linear infinite;
+}
+
+.rotella[data-fermo] {
+  animation-direction: reverse;
+  animation-duration: 0.6s;
+}
+
+.barraAggiornamento {
+  width: min(360px, 100%);
+  height: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.barraAggiornamento span {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transition: width 0.12s linear;
+}
+
+/* ============================ rivelazione ============================ */
+
+.verita {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+
+.timbro {
+  margin: 0;
+  padding: 4px clamp(14px, 4vw, 28px);
+  border: 5px double var(--rosso);
+  border-radius: 14px;
+  font-family: var(--font-titolo);
+  font-size: clamp(2.3rem, 11vw, 4.2rem);
+  line-height: 1.1;
+  color: var(--rosso);
+  background: rgba(196, 30, 58, 0.06);
+}
+
+.festa {
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 26vw, 140px);
+}
+
+.festa img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+}
+
+.festa > span {
+  grid-area: 1 / 1;
+  display: none;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.libero {
+  margin: 0;
+  font-size: clamp(1.15rem, 4.4vw, 1.5rem);
+  font-weight: 700;
+}
+
+.libero b {
+  color: var(--verde);
+}
+
+.verita :global(.prosa) {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  text-align: left;
+  background: rgba(20, 97, 63, 0.08);
+  border: 2px dashed rgba(20, 97, 63, 0.35);
+}
+
+.rivedi {
+  margin-top: 12px;
+  color: var(--verde-scuro);
+  border: 2px solid var(--verde);
+  background: #fff;
+}
+
+/* ============================ animazioni ============================ */
+
+@keyframes trema {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -3px 1px;
+  }
+  50% {
+    translate: 3px -1px;
+  }
+  75% {
+    translate: -2px -1px;
+  }
+}
+
+@keyframes lampeggia {
+  50% {
+    background: var(--rosso-scuro);
+    color: var(--oro);
+  }
+}
+
+@keyframes disturbo {
+  0%,
+  100% {
+    translate: 0 0;
+    filter: none;
+  }
+  47% {
+    translate: -4px 0;
+    filter: hue-rotate(40deg);
+  }
+  49% {
+    translate: 5px 1px;
+    filter: none;
+  }
+  51% {
+    translate: 0 0;
+  }
+}
+
+@keyframes gira {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festa img {
+    display: none;
+  }
+
+  .festa > span {
+    display: block;
+  }
+}
+
+/* ============================ volti dei docenti ============================ */
+
+.scherzo {
+  position: relative;
+  overflow: hidden; /* gli "spioni" sbucano dai bordi */
+  border-radius: 14px;
+}
+
+.spione {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  display: grid;
+  justify-items: center;
+  width: clamp(112px, 32vw, 180px);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35));
+}
+
+.spione[data-lato="destra"] {
+  right: 0;
+}
+
+.spione[data-lato="sinistra"] {
+  left: 0;
+  top: 42%;
+}
+
+.spione img {
+  width: 100%;
+  height: auto;
+}
+
+.spione[data-lato="destra"] img {
+  rotate: -14deg;
+}
+
+.spione[data-lato="sinistra"] img {
+  rotate: 14deg;
+}
+
+/* fumetto */
+.spione span {
+  position: absolute;
+  top: 58%;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--inchiostro);
+  background: #fff;
+  border: 2px solid var(--inchiostro);
+}
+
+.spione[data-lato="destra"] span {
+  right: 62%;
+}
+
+.spione[data-lato="sinistra"] span {
+  left: 62%;
+}
+
+.prof {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 22px);
+  padding-top: 26px;
+}
+
+.volto {
+  position: relative;
+  width: clamp(92px, 26vw, 150px);
+  animation: dondola 2.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 10px 10px rgba(60, 30, 0, 0.35));
+}
+
+.volto:nth-child(2n) {
+  animation-delay: -1.2s;
+}
+
+.volto img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cappello {
+  position: absolute;
+  z-index: 1;
+  top: -17%;
+  left: 12%;
+  width: 70%;
+  rotate: -10deg;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3));
+}
+
+.firma {
+  margin: 4px 0 0;
+  font-family: var(--font-titolo);
+  font-size: clamp(1.15rem, 4.6vw, 1.6rem);
+  color: var(--rosso-scuro);
+}
+
+.pioggia {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pioggia img {
+  position: absolute;
+  top: 0;
+  height: auto;
+}
+
+@keyframes dondola {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -7px;
+  }
+}

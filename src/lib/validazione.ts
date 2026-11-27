@@ -1,7 +1,9 @@
 import {
   CLASSI,
   DISCIPLINE,
+  ELENCO_SCHERZI,
   GIORNI,
+  normalizzaNomeFoto,
   TIPI,
   type Disciplina,
   type TipoAttivita,
@@ -20,6 +22,10 @@ export interface VoceFile {
   tipo: TipoAttivita;
   consegna?: string;
   link?: string;
+  /** Solo per le caselle scherzo: variante scelta oppure "casuale". */
+  scherzo?: string;
+  /** Solo per le caselle scherzo: nomi delle foto dei docenti da far comparire (assente = tutte). */
+  foto?: string[];
 }
 
 export interface Problema {
@@ -54,6 +60,8 @@ const CAMPI_NOTI = new Set([
   "tipo",
   "consegna",
   "link",
+  "scherzo",
+  "foto",
 ]);
 
 const ALIAS_DISCIPLINA: Record<string, Disciplina> = {
@@ -86,6 +94,9 @@ const ALIAS_TIPO: Record<string, TipoAttivita> = {
   presentazione: "ricerca-presentazione",
   powerpoint: "ricerca-presentazione",
   ppt: "ricerca-presentazione",
+  scherzo: "scherzo",
+  "casella-scherzo": "scherzo",
+  burla: "scherzo",
 };
 
 function eOggetto(v: unknown): v is Record<string, unknown> {
@@ -318,9 +329,13 @@ export function validaFile(dati: unknown): EsitoValidazione {
       err("classi", `Manca "classi" (nell'attività o in cima al file). Esempio: ["3"] oppure ["3", "4"].`);
     }
 
-    // titolo
+    const eScherzo = interpretaTipo(grezza.tipo) === "scherzo";
+
+    // titolo (facoltativo per le caselle scherzo: è la finta notizia mostrata all'inizio)
     let titolo = "";
-    if (typeof grezza.titolo !== "string" || !grezza.titolo.trim()) {
+    if (eScherzo && (grezza.titolo === undefined || grezza.titolo === null || grezza.titolo === "")) {
+      titolo = "";
+    } else if (typeof grezza.titolo !== "string" || !grezza.titolo.trim()) {
       err("titolo", 'Manca il "titolo" (testo non vuoto).');
     } else {
       titolo = grezza.titolo.trim();
@@ -340,9 +355,14 @@ export function validaFile(dati: unknown): EsitoValidazione {
       );
     }
 
-    // descrizione
-    const descrizione = interpretaDescrizione(grezza.descrizione);
-    if (descrizione === null) {
+    // descrizione (facoltativa per le caselle scherzo: è il messaggio dopo la rivelazione)
+    const descrizione =
+      eScherzo && (grezza.descrizione === undefined || grezza.descrizione === null)
+        ? ""
+        : interpretaDescrizione(grezza.descrizione);
+    if (eScherzo && descrizione !== null && descrizione.length <= LIMITI.descrizione) {
+      /* va bene anche vuota */
+    } else if (descrizione === null) {
       err("descrizione", '"descrizione" deve essere un testo oppure un elenco di righe di testo.');
     } else if (!descrizione) {
       err("descrizione", 'La "descrizione" è vuota.');
@@ -375,6 +395,42 @@ export function validaFile(dati: unknown): EsitoValidazione {
       if (!valido) err("link", '"link" deve essere un indirizzo web completo (https://…).');
     }
 
+    // variante dello scherzo
+    let scherzo: string | undefined;
+    if (eScherzo) {
+      const v = typeof grezza.scherzo === "string" ? grezza.scherzo.trim().toLowerCase().replace(/[\s_]+/g, "-") : "";
+      if (grezza.scherzo === undefined || grezza.scherzo === null || v === "" || v === "casuale") {
+        scherzo = "casuale";
+      } else if ((ELENCO_SCHERZI as string[]).includes(v)) {
+        scherzo = v;
+      } else {
+        err("scherzo", `Scherzo non riconosciuto: ${JSON.stringify(grezza.scherzo)}. Valori ammessi: casuale, ${ELENCO_SCHERZI.join(", ")}.`);
+      }
+      if (consegna || link) {
+        avvisi.push({ voce: indice, messaggio: 'Nelle caselle scherzo "consegna" e "link" non servono: verranno ignorati.' });
+        consegna = undefined;
+        link = undefined;
+      }
+    } else if (grezza.scherzo !== undefined) {
+      avvisi.push({ voce: indice, campo: "scherzo", messaggio: 'Il campo "scherzo" vale solo con "tipo": "scherzo": verrà ignorato.' });
+    }
+
+    // foto dei docenti da mostrare nello scherzo (facoltative)
+    let foto: string[] | undefined;
+    if (grezza.foto !== undefined && grezza.foto !== null) {
+      if (!eScherzo) {
+        avvisi.push({ voce: indice, campo: "foto", messaggio: 'Il campo "foto" vale solo con "tipo": "scherzo": verrà ignorato.' });
+      } else {
+        const elencoFoto = Array.isArray(grezza.foto) ? grezza.foto : [grezza.foto];
+        const nomi = elencoFoto.map((f) => (typeof f === "string" ? normalizzaNomeFoto(f) : null));
+        if (nomi.some((n) => n === null) || nomi.length > 12) {
+          err("foto", '"foto" deve essere un elenco di nomi di foto caricate dalla console, es. ["rossi", "bianchi"] (massimo 12).');
+        } else {
+          foto = [...new Set(nomi as string[])];
+        }
+      }
+    }
+
     // duplicati
     if (giorno && disciplina && classi.length) {
       for (const classe of classi) {
@@ -391,17 +447,20 @@ export function validaFile(dati: unknown): EsitoValidazione {
       }
     }
 
-    if (giorno && disciplina && classi.length && titolo && tipo && descrizione) {
+    const completa = eScherzo ? descrizione !== null && scherzo !== undefined : Boolean(titolo && descrizione);
+    if (giorno && disciplina && classi.length && tipo && completa) {
       voci.push({
         indice,
         giorno,
         disciplina,
         classi,
         titolo,
-        descrizione,
+        descrizione: descrizione ?? "",
         tipo,
         ...(consegna ? { consegna } : {}),
         ...(link ? { link } : {}),
+        ...(scherzo ? { scherzo } : {}),
+        ...(foto ? { foto } : {}),
       });
     }
   });

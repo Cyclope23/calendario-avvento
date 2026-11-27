@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { StatoCalendario } from "@/lib/calendario";
 import { casuale } from "@/lib/casuale";
 import { avvisa, emetti, movimentoRidotto, scriviMemoria, suona, useMemoria } from "@/lib/cliente";
-import { INFO_CLASSI, INFO_DISCIPLINE, percorsoCalendario, SORPRESE, type Disciplina } from "@/lib/config";
+import { AUTORI, INFO_CLASSI, INFO_DISCIPLINE, percorsoCalendario, SORPRESE, type Disciplina } from "@/lib/config";
 import { cannoni, fuochi, scoppio } from "@/lib/coriandoli";
 import stili from "./Calendario.module.css";
 import Casella from "./Casella";
@@ -371,6 +371,10 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
       <footer className={stili.piede}>
         <p>
           Le attività si consegnano su <b>Teams</b>, nel compito del giorno.
+        </p>
+        <p className={stili.firma}>
+          <span aria-hidden="true">🎄</span> Tanti auguri dal {AUTORI.join(" e dal ")}, che hanno ideato e sviluppato
+          questo calendario
         </p>
         <p className={stili.sussurro}>
           Psst… questo calendario nasconde qualche sorpresa. Chi studia informatica sa dove cercare.{" "}

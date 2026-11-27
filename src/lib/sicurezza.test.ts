@@ -95,3 +95,21 @@ describe("markdown", () => {
     expect(markdownInHtml("[sito](https://example.com)")).toContain('target="_blank" rel="noopener noreferrer"');
   });
 });
+
+describe("caselle scherzo: niente anticipazioni", () => {
+  const voci = validaFile([
+    { giorno: 6, classi: ["3"], disciplina: "INFORMATICA", tipo: "scherzo", scherzo: "grinch", titolo: "FINTA-NOTIZIA", descrizione: "MESSAGGIO-FINALE" },
+  ]).voci;
+  const doc = applica(null, voci, "sostituisci", "2026-11-27T10:00:00.000Z").documento;
+
+  it("prima del giorno lo stato non dice nemmeno che è uno scherzo", () => {
+    const stato = costruisciStato(doc, "3", "INFORMATICA", statoTempo(Date.parse("2026-12-05T23:59:59+01:00"), 2026), null);
+    expect(JSON.stringify(stato)).not.toMatch(/scherzo|FINTA|MESSAGGIO/);
+  });
+
+  it("il giorno stesso la casella non mostra la finta notizia né il messaggio", () => {
+    const stato = costruisciStato(doc, "3", "INFORMATICA", statoTempo(Date.parse("2026-12-06T08:00:00+01:00"), 2026), null);
+    expect(stato.caselle[5]).toEqual({ giorno: 6, aperta: true, titolo: "Giorno libero!", tipo: "scherzo" });
+    expect(JSON.stringify(stato)).not.toMatch(/FINTA|MESSAGGIO/);
+  });
+});
