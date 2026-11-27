@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ascolta, avvisa, emetti } from "@/lib/cliente";
+import { ascolta, avvisa, emetti, movimentoRidotto } from "@/lib/cliente";
 import { scopri } from "@/lib/segreti";
 
 const DESIDERI = [
@@ -44,8 +44,7 @@ export default function CieloVivo() {
     // Parallasse: con il mouse la scena si sposta appena (stelle, luna e colline a velocità diverse).
     const scena = luna.current?.parentElement;
     const puoMuoversi =
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches && !movimentoRidotto();
     let metaX = 0;
     let metaY = 0;
     let x = 0;

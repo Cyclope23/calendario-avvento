@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ascolta, leggiMemoria } from "@/lib/cliente";
+import { ascolta, leggiMemoria, movimentoRidotto } from "@/lib/cliente";
 
 interface Fiocco {
   x: number;
@@ -78,7 +78,7 @@ export default function Neve() {
       fiocchi = base.slice(0, meta).concat(fiocchi.filter((f) => f.extra));
     };
 
-    const attiva = () => leggiMemoria("avvento:neve") !== "off" && !riduci.matches && !document.hidden;
+    const attiva = () => leggiMemoria("avvento:neve") !== "off" && !movimentoRidotto() && !document.hidden;
 
     const disegna = (t: number) => {
       const dt = Math.min(0.05, (t - ultimo) / 1000 || 0);

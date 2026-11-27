@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { leggiMemoria, scriviMemoria } from "@/lib/cliente";
+import { leggiMemoria, scriviMemoria, useMovimentoRidotto } from "@/lib/cliente";
 import {
   INFO_CLASSI,
   INFO_DISCIPLINE,
@@ -87,7 +87,7 @@ export default function FinestraAttivita({ classe, disciplina, giorno, anteprima
   const [rivelato, setRivelato] = useState(false);
   const chiaveScherzo = `${classe}|${disciplina}|${giorno}`;
   const [giaVisto] = useState(() => scherziVisti().includes(chiaveScherzo));
-  const fermo = useReducedMotion();
+  const fermo = useMovimentoRidotto();
   const rifiuto = useRef(onRifiuto);
 
   useEffect(() => {

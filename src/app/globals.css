@@ -553,20 +553,67 @@ button {
 
 /* ============================== MOVIMENTO RIDOTTO ============================== */
 
+/* Vale finché lo studente non sceglie «Accendi le animazioni» (html[data-movimento="on"]). */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-movimento="on"]) *,
+  html:not([data-movimento="on"]) *::before,
+  html:not([data-movimento="on"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  .slitta,
-  .stella-cadente {
+  html:not([data-movimento="on"]) .slitta,
+  html:not([data-movimento="on"]) .stella-cadente {
     display: none;
   }
+}
+
+.avviso-movimento {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  gap: 10px;
+  width: min(94vw, 520px);
+  padding: 14px 16px;
+  border-radius: 18px;
+  color: var(--inchiostro);
+  background: linear-gradient(180deg, #fffaf0, var(--carta));
+  border: 2px solid var(--oro-scuro);
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
+}
+
+.avviso-movimento p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.avviso-movimento div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avviso-movimento button {
+  flex: 1 1 150px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(90, 50, 10, 0.4);
+  font-weight: 800;
+  color: var(--inchiostro);
+  cursor: pointer;
+  background: #fff;
+}
+
+.avviso-movimento .avviso-movimento-si {
+  color: #fff;
+  border-color: var(--oro);
+  background: linear-gradient(180deg, #e2334f, var(--rosso-scuro));
 }
 
 /* ============================== SCHERMI PICCOLI ============================== */

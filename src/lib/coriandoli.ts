@@ -1,15 +1,16 @@
 "use client";
 
 import confetti from "canvas-confetti";
+import { movimentoRidotto } from "./cliente";
 
 /**
  * Effetti "di festa" (libreria canvas-confetti): coriandoli, fiocchi e stelle
  * all'apertura di una casella, cannoni laterali, fuochi d'artificio a Natale.
- * Tutto rispetta l'impostazione di sistema "riduci movimento".
+ * Con «Riduci movimento» attivo non partono, a meno che lo studente abbia scelto di accendere le animazioni.
  */
 
 const COLORI = ["#f4c95d", "#ffffff", "#c41e3a", "#36a873", "#ffd9a0", "#7cc7ff"];
-const BASE = { disableForReducedMotion: true, zIndex: 45 } as const;
+const BASE = { zIndex: 45 } as const;
 
 let simboli: confetti.Shape[] | null = null;
 
@@ -33,6 +34,7 @@ function origineDi(el: Element): { x: number; y: number } {
 }
 
 function spara(opzioni: confetti.Options): void {
+  if (movimentoRidotto()) return;
   try {
     void confetti({ ...BASE, ...opzioni });
   } catch {
@@ -65,7 +67,7 @@ let fuochiAttivi: ReturnType<typeof setInterval> | null = null;
 
 /** Fuochi d'artificio per qualche secondo (giorno di Natale). */
 export function fuochi(durataMs = 6000): void {
-  if (fuochiAttivi) return;
+  if (fuochiAttivi || movimentoRidotto()) return;
   const fine = Date.now() + durataMs;
   const colpo = () => {
     if (Date.now() > fine || document.hidden) {

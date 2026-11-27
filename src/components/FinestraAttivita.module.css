@@ -211,13 +211,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .adesivo img,
-  .adesivoGrande img {
+  :global(html:not([data-movimento="on"])) .adesivo img,
+  :global(html:not([data-movimento="on"])) .adesivoGrande img {
     display: none;
   }
 
-  .adesivo > span,
-  .adesivoGrande > span {
+  :global(html:not([data-movimento="on"])) .adesivo > span,
+  :global(html:not([data-movimento="on"])) .adesivoGrande > span {
     display: block;
   }
 }

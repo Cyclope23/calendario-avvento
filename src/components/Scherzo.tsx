@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { suona } from "@/lib/cliente";
+import { suona, useMovimentoRidotto } from "@/lib/cliente";
 import type { TipoScherzo } from "@/lib/config";
 import { cannoni } from "@/lib/coriandoli";
 import stili from "./Scherzo.module.css";
@@ -392,7 +392,7 @@ interface Props {
 }
 
 export default function Scherzo({ variante, messaggioHtml, foto, giaVisto, onRivelato }: Props) {
-  const fermo = useReducedMotion();
+  const fermo = useMovimentoRidotto();
   const [rivelato, setRivelato] = useState(giaVisto || Boolean(fermo));
   const [giro, setGiro] = useState(0); // cambia per rivedere lo scherzo da capo
   const festeggiato = useRef(false);

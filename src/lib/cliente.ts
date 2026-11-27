@@ -66,8 +66,48 @@ export function useMemoria(chiave: string): string | null {
   );
 }
 
+/* ------------------------------- movimento ------------------------------- */
+
+const RIDUCI = "(prefers-reduced-motion: reduce)";
+const CHIAVE_MOVIMENTO = "avvento:movimento";
+
+/** Vero se il dispositivo chiede di ridurre il movimento (impostazione di accessibilità). */
+export function sistemaRiduceMovimento(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(RIDUCI).matches;
+}
+
+/**
+ * Vero se le animazioni vanno tenute spente: il dispositivo lo chiede E lo studente
+ * non ha scelto di accenderle comunque (pulsante «Accendi le animazioni»).
+ */
 export function movimentoRidotto(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return sistemaRiduceMovimento() && leggiMemoria(CHIAVE_MOVIMENTO) !== "on";
+}
+
+/** Salva la scelta dello studente: "on" = animazioni accese anche con «Riduci movimento». */
+export function impostaMovimento(scelta: "on" | "off"): void {
+  if (scelta === "on") document.documentElement.dataset.movimento = "on";
+  else delete document.documentElement.dataset.movimento;
+  scriviMemoria(CHIAVE_MOVIMENTO, scelta);
+}
+
+function sottoscriviMovimento(fn: () => void): () => void {
+  const mq = window.matchMedia(RIDUCI);
+  mq.addEventListener("change", fn);
+  const via = sottoscrivi(fn);
+  return () => {
+    mq.removeEventListener("change", fn);
+    via();
+  };
+}
+
+export function useSistemaRiduceMovimento(): boolean {
+  return useSyncExternalStore(sottoscriviMovimento, sistemaRiduceMovimento, () => false);
+}
+
+/** Come movimentoRidotto(), ma sempre aggiornato dentro i componenti. */
+export function useMovimentoRidotto(): boolean {
+  return useSyncExternalStore(sottoscriviMovimento, movimentoRidotto, () => false);
 }
 
 /* --------------------------------- suoni --------------------------------- */

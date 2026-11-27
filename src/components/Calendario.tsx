@@ -6,7 +6,17 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { StatoCalendario } from "@/lib/calendario";
 import { casuale } from "@/lib/casuale";
-import { avvisa, emetti, movimentoRidotto, scriviMemoria, suona, useMemoria } from "@/lib/cliente";
+import {
+  avvisa,
+  emetti,
+  impostaMovimento,
+  movimentoRidotto,
+  scriviMemoria,
+  suona,
+  useMemoria,
+  useMovimentoRidotto,
+  useSistemaRiduceMovimento,
+} from "@/lib/cliente";
 import { AUTORI, INFO_CLASSI, INFO_DISCIPLINE, percorsoCalendario, SORPRESE, type Disciplina } from "@/lib/config";
 import { cannoni, fuochi, scoppio } from "@/lib/coriandoli";
 import { scopri } from "@/lib/segreti";
@@ -152,6 +162,8 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
 
   const suono = useMemoria("avvento:suono") === "on";
   const neve = useMemoria("avvento:neve") !== "off";
+  const sistemaRiduce = useSistemaRiduceMovimento();
+  const animazioniSpente = useMovimentoRidotto();
 
   const ordine = useMemo(() => mescola(`${classe}-${disciplina}`), [classe, disciplina]);
   const perGiorno = useMemo(() => new Map(stato?.caselle.map((c) => [c.giorno, c])), [stato]);
@@ -249,6 +261,19 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
             </span>
             <span className="solo-lettori">Neve</span>
           </button>
+          {sistemaRiduce && (
+            <button
+              type="button"
+              aria-pressed={!animazioniSpente}
+              title={animazioniSpente ? "Accendi le animazioni" : "Spegni le animazioni"}
+              onClick={() => impostaMovimento(animazioniSpente ? "on" : "off")}
+            >
+              <span aria-hidden="true" style={{ opacity: animazioniSpente ? 0.4 : 1 }}>
+                ✨
+              </span>
+              <span className="solo-lettori">Animazioni</span>
+            </button>
+          )}
         </div>
 
         <h1 className={stili.titolo}>Calendario dell&rsquo;Avvento</h1>

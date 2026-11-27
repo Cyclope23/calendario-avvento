@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Berkshire_Swash, Fraunces, JetBrains_Mono, Nunito } from "next/font/google";
 import Album from "@/components/Album";
 import Avvisi from "@/components/Avvisi";
+import AvvisoMovimento from "@/components/AvvisoMovimento";
 import Luci from "@/components/Luci";
 import Neve from "@/components/Neve";
 import Parata from "@/components/Parata";
@@ -34,8 +35,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="it" className={`${titolo.variable} ${numeri.variable} ${testo.variable} ${codice.variable}`}>
+    <html
+      lang="it"
+      className={`${titolo.variable} ${numeri.variable} ${testo.variable} ${codice.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        {/* Chi ha scelto «Accendi le animazioni» le ritrova accese subito, senza attendere React */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('avvento:movimento')==='on')document.documentElement.dataset.movimento='on'}catch(e){}",
+          }}
+        />
         {/* Tappa 1 della caccia al tesoro: un commento visibile solo nel sorgente della pagina */}
         <div hidden dangerouslySetInnerHTML={{ __html: `<!-- 🎄 ${TAPPA_1} -->` }} />
         <Scena />
@@ -46,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </div>
         <Parata />
         <Album />
+        <AvvisoMovimento />
         <Avvisi />
         <UovaDiPasqua />
       </body>

@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, type Variants } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue, useSpring, type Variants } from "motion/react";
 import type { PointerEvent } from "react";
+import { useMovimentoRidotto } from "@/lib/cliente";
 import stili from "./Calendario.module.css";
 
 export type StatoCasella = "attesa" | "chiusa" | "pronta" | "aperta";
@@ -39,7 +40,7 @@ const MOLLA = { stiffness: 240, damping: 18, mass: 0.5 };
  * puntatore e riflette la luce (libreria Motion); al tocco si comprime.
  */
 export default function Casella({ giorno, indice, stato, oggi, emoji, titoletto, scossa, etichetta, onApri }: Props) {
-  const fermo = useReducedMotion();
+  const fermo = useMovimentoRidotto();
   const inclinaX = useMotionValue(0);
   const inclinaY = useMotionValue(0);
   const rotateX = useSpring(inclinaX, MOLLA);

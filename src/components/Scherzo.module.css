@@ -401,11 +401,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .festa img {
+  :global(html:not([data-movimento="on"])) .festa img {
     display: none;
   }
 
-  .festa > span {
+  :global(html:not([data-movimento="on"])) .festa > span {
     display: block;
   }
 }
