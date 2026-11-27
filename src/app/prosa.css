@@ -1,0 +1,244 @@
+/* Tipografia del testo delle attività (HTML generato dal Markdown dei docenti). */
+
+.prosa {
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: var(--inchiostro);
+  overflow-wrap: break-word;
+}
+
+.prosa > :first-child {
+  margin-top: 0;
+}
+
+.prosa > :last-child {
+  margin-bottom: 0;
+}
+
+.prosa h1,
+.prosa h2,
+.prosa h3,
+.prosa h4 {
+  margin: 1.5em 0 0.45em;
+  font-family: var(--font-numeri);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--verde-scuro);
+}
+
+.prosa h1 {
+  font-size: 1.55rem;
+}
+
+.prosa h2 {
+  font-size: 1.32rem;
+  padding-bottom: 4px;
+  border-bottom: 2px solid rgba(20, 97, 63, 0.22);
+}
+
+.prosa h3 {
+  font-size: 1.14rem;
+  color: var(--rosso-scuro);
+}
+
+.prosa h4 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.prosa p {
+  margin: 0.75em 0;
+}
+
+.prosa a {
+  color: #1d4ea8;
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.prosa strong {
+  color: #000;
+}
+
+.prosa ul,
+.prosa ol {
+  margin: 0.75em 0;
+  padding-left: 1.5em;
+}
+
+.prosa li {
+  margin: 0.3em 0;
+}
+
+.prosa li::marker {
+  color: var(--rosso);
+  font-weight: 800;
+}
+
+.prosa blockquote {
+  margin: 1em 0;
+  padding: 10px 16px;
+  border-left: 5px solid var(--oro-scuro);
+  border-radius: 0 12px 12px 0;
+  background: rgba(244, 201, 93, 0.22);
+}
+
+.prosa blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prosa blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prosa hr {
+  margin: 1.6em 0;
+  border: 0;
+  height: 14px;
+  background: radial-gradient(circle, var(--rosso) 0 3px, transparent 3.5px) center / 22px 14px repeat-x;
+}
+
+.prosa img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.prosa code {
+  font-family: var(--font-codice);
+  font-size: 0.88em;
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  color: #7a1024;
+  background: rgba(196, 30, 58, 0.1);
+}
+
+.prosa pre {
+  position: relative;
+  margin: 1em 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 14px;
+  font-family: var(--font-codice);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #e6edff;
+  background: linear-gradient(180deg, #0c1838, #070d24);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 10px 20px -12px rgba(0, 0, 0, 0.7);
+  tab-size: 4;
+}
+
+.prosa pre code {
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+}
+
+.prosa pre[data-linguaggio]::after {
+  content: attr(data-linguaggio);
+  position: absolute;
+  top: 0;
+  right: 12px;
+  padding: 2px 10px;
+  border-radius: 0 0 8px 8px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--inchiostro);
+  background: var(--oro);
+}
+
+.prosa .tabella {
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.prosa table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.prosa th,
+.prosa td {
+  padding: 8px 12px;
+  text-align: left;
+  border: 1px solid rgba(90, 50, 10, 0.25);
+}
+
+.prosa th {
+  color: #fff;
+  background: var(--verde);
+}
+
+.prosa tr:nth-child(even) td {
+  background: rgba(20, 97, 63, 0.07);
+}
+
+/* --- colori del codice evidenziato (highlight.js) --- */
+.prosa .hljs-comment,
+.prosa .hljs-quote {
+  color: #8494bd;
+  font-style: italic;
+}
+
+.prosa .hljs-keyword,
+.prosa .hljs-selector-tag,
+.prosa .hljs-literal,
+.prosa .hljs-section,
+.prosa .hljs-doctag {
+  color: #ff8aa0;
+}
+
+.prosa .hljs-string,
+.prosa .hljs-regexp,
+.prosa .hljs-addition,
+.prosa .hljs-attribute,
+.prosa .hljs-template-variable {
+  color: #a6ecaa;
+}
+
+.prosa .hljs-number,
+.prosa .hljs-symbol,
+.prosa .hljs-bullet,
+.prosa .hljs-variable,
+.prosa .hljs-link {
+  color: #ffd27a;
+}
+
+.prosa .hljs-title,
+.prosa .hljs-name,
+.prosa .hljs-selector-id,
+.prosa .hljs-selector-class {
+  color: #8fcbff;
+}
+
+.prosa .hljs-type,
+.prosa .hljs-built_in,
+.prosa .hljs-class .hljs-title,
+.prosa .hljs-params {
+  color: #cdb0ff;
+}
+
+.prosa .hljs-meta,
+.prosa .hljs-meta .hljs-keyword {
+  color: #f4c95d;
+}
+
+.prosa .hljs-deletion {
+  color: #ff9a9a;
+}
+
+.prosa .hljs-emphasis {
+  font-style: italic;
+}
+
+.prosa .hljs-strong {
+  font-weight: 700;
+}

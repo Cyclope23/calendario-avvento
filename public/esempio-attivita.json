@@ -1,0 +1,167 @@
+{
+  "attivita": [
+    {
+      "giorno": 1,
+      "disciplina": "INFORMATICA",
+      "classi": ["3"],
+      "titolo": "Il contatore di regali",
+      "tipo": "esercizio-pratico",
+      "descrizione": [
+        "## Obiettivo",
+        "Babbo Natale ha perso il conto dei regali caricati sulla slitta. Scrivi un programma **C++** che lo aiuti.",
+        "",
+        "## Cosa deve fare il programma",
+        "1. Chiede quanti bambini ci sono nella lista (`n`).",
+        "2. Per ogni bambino legge quanti regali ha chiesto.",
+        "3. Stampa il **totale**, la **media** e il **numero massimo** di regali richiesti.",
+        "",
+        "## Esempio di esecuzione",
+        "| Input | Output atteso |",
+        "|---|---|",
+        "| `3` poi `2 5 1` | Totale: 8 — Media: 2.67 — Massimo: 5 |",
+        "",
+        "## Punto di partenza",
+        "```cpp",
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int n;",
+        "    cout << \"Quanti bambini? \";",
+        "    cin >> n;",
+        "    // continua tu...",
+        "    return 0;",
+        "}",
+        "```",
+        "",
+        "> **Sfida extra:** rifiuta i valori negativi e chiedi di reinserirli."
+      ],
+      "consegna": "File .cpp e una schermata del programma in esecuzione"
+    },
+    {
+      "giorno": 2,
+      "disciplina": "INFORMATICA",
+      "classi": ["3"],
+      "titolo": "Bug sotto l'albero",
+      "tipo": "esercizio-teorico",
+      "descrizione": [
+        "Un elfo distratto ha scritto questa funzione. Contiene **tre errori**: trovali e spiega come correggerli.",
+        "",
+        "```cpp",
+        "int somma(int v[], int n) {",
+        "    int totale;",
+        "    for (int i = 0; i <= n; i++)",
+        "        totale =+ v[i];",
+        "    return totale;",
+        "}",
+        "```",
+        "",
+        "Per ogni errore indica:",
+        "- la **riga** in cui si trova;",
+        "- **perché** è un errore;",
+        "- la versione **corretta**."
+      ]
+    },
+    {
+      "giorno": 3,
+      "disciplina": "INFORMATICA",
+      "classi": ["tutte"],
+      "titolo": "L'albero in ASCII",
+      "tipo": "esercizio-pratico",
+      "descrizione": [
+        "Scrivi un programma che, letta l'altezza `h`, disegni un albero di Natale fatto di asterischi.",
+        "",
+        "```text",
+        "    *",
+        "   ***",
+        "  *****",
+        " *******",
+        "    |",
+        "```",
+        "",
+        "- **Terze:** usa i cicli annidati.",
+        "- **Quarte:** scrivi una funzione ricorsiva.",
+        "- **Quinte:** aggiungi decorazioni casuali (`o`) e colora l'output."
+      ],
+      "consegna": "Codice sorgente nel linguaggio che preferisci"
+    },
+    {
+      "giorno": 1,
+      "disciplina": "SISTEMI",
+      "classi": ["4"],
+      "titolo": "La rete del Polo Nord",
+      "tipo": "ricerca-word",
+      "descrizione": [
+        "## Scenario",
+        "L'officina di Babbo Natale ha **3 reparti**: Giocattoli (120 postazioni), Impacchettamento (60) e Logistica renne (25).",
+        "",
+        "## Consegna",
+        "Scrivi una relazione di **2–3 pagine** in cui:",
+        "1. spieghi che cos'è il *subnetting* e a cosa serve;",
+        "2. proponi un piano di indirizzamento a partire dalla rete `192.168.25.0/24`;",
+        "3. riporti per ogni sottorete: indirizzo di rete, maschera, primo e ultimo host, broadcast.",
+        "",
+        "Cita almeno **due fonti**."
+      ],
+      "consegna": "Documento Word (.docx) con tabella riassuntiva"
+    },
+    {
+      "giorno": 2,
+      "disciplina": "SISTEMI",
+      "classi": ["4"],
+      "titolo": "Ping alla slitta",
+      "tipo": "esercizio-pratico",
+      "descrizione": [
+        "Apri il terminale ed esegui questi comandi, annotando che cosa osservi:",
+        "",
+        "```bash",
+        "ping -c 4 example.com",
+        "tracert example.com     # su Linux: traceroute",
+        "nslookup example.com",
+        "```",
+        "",
+        "Rispondi poi alle domande:",
+        "- Quanti *hop* separano il tuo PC dal server?",
+        "- Qual è il tempo medio di risposta?",
+        "- Quale server DNS ha risolto il nome?"
+      ],
+      "consegna": "Schermate dei comandi e risposte alle domande"
+    },
+    {
+      "giorno": 1,
+      "disciplina": "TPSIT",
+      "classi": ["5"],
+      "titolo": "Il viaggio di una letterina",
+      "tipo": "ricerca-presentazione",
+      "descrizione": [
+        "Una letterina per Babbo Natale oggi viaggia in **HTTP**. Prepara una presentazione di **6–8 slide** che racconti il percorso di una richiesta web, dal browser al server e ritorno.",
+        "",
+        "Devono comparire:",
+        "- risoluzione **DNS**;",
+        "- *handshake* **TCP** e **TLS**;",
+        "- struttura di **richiesta** e **risposta** HTTP;",
+        "- almeno tre **codici di stato** (un indizio: esiste perfino il `418`).",
+        "",
+        "> Una slide = un'idea. Poco testo, schemi chiari."
+      ],
+      "consegna": "Presentazione (.pptx) di 6–8 slide"
+    },
+    {
+      "giorno": 2,
+      "disciplina": "TPSIT",
+      "classi": ["5"],
+      "titolo": "Elfi concorrenti",
+      "tipo": "esercizio-pratico",
+      "descrizione": [
+        "Quattro elfi impacchettano regali **contemporaneamente** e aggiornano lo stesso contatore.",
+        "",
+        "1. Realizza il programma con **4 thread** che incrementano 100 000 volte ciascuno una variabile condivisa.",
+        "2. Esegui più volte **senza** sincronizzazione: il risultato è sempre 400 000?",
+        "3. Correggi il problema con un *mutex* (o un blocco `synchronized`).",
+        "",
+        "Spiega in poche righe che cos'è una **race condition**."
+      ],
+      "consegna": "Codice sorgente + breve spiegazione"
+    }
+  ]
+}
