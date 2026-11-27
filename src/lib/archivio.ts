@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { documentoVuoto, type Documento } from "./attivita";
+import { applica, documentoVuoto, type Documento } from "./attivita";
+import { validaFile } from "./validazione";
 
 /**
  * Archivio delle attività: un unico documento JSON.
@@ -46,6 +47,16 @@ function controlla(dati: unknown): Documento {
   ) {
     const d = dati as Documento;
     return { versione: 1, aggiornato: String(d.aggiornato ?? new Date(0).toISOString()), voci: d.voci };
+  }
+  // Se qualcuno ha copiato a mano in data/attivita.json un file nel formato di caricamento
+  // ({ "attivita": [ … ] }), lo si accetta lo stesso: viene controllato e convertito al volo.
+  if (Array.isArray(dati) || (typeof dati === "object" && dati !== null && "attivita" in dati)) {
+    const esito = validaFile(dati);
+    if (esito.ok) return applica(null, esito.voci, "sostituisci", new Date(0).toISOString()).documento;
+    const primo = esito.errori[0];
+    throw new ErroreArchivio(
+      `Il file delle attività contiene errori${primo?.voce ? ` (attività n. ${primo.voce})` : ""}: ${primo?.messaggio ?? "formato non valido"}`,
+    );
   }
   throw new ErroreArchivio("L'archivio delle attività è danneggiato (formato non riconosciuto).");
 }
