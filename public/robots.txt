@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+
+# Ciao, umano curioso (o robot gentile).
+# Questo file dice ai motori di ricerca dove NON andare:
+# per questo è il primo posto in cui guarda chi cerca segreti.
+#
+# Codice per l'album dei segreti: ROBOT-GENTILE
+# (sul calendario digita "sudo", poi: riscatta ROBOT-GENTILE)

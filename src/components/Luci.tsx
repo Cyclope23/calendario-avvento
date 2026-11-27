@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { avvisa } from "@/lib/cliente";
+import { scopri } from "@/lib/segreti";
 
 const MODI = ["Lampeggio classico", "Luci fisse", "Modalità discoteca del Polo Nord", "Arcobaleno"];
 
@@ -13,6 +14,7 @@ export default function Luci() {
     const prossimo = (modo + 1) % MODI.length;
     setModo(prossimo);
     avvisa(`Centralina luci: ${MODI[prossimo]}`, "💡");
+    scopri("luci");
   };
 
   return (

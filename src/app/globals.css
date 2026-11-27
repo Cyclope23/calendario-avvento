@@ -704,3 +704,250 @@ button {
   background: #fff;
   border: 2px solid var(--inchiostro);
 }
+
+/* ============================== ALBUM DEI SEGRETI ============================== */
+
+.album-bottone {
+  position: fixed;
+  z-index: 7;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--oro);
+  font-weight: 800;
+  color: var(--inchiostro);
+  cursor: pointer;
+  background: linear-gradient(180deg, #fff6d6, var(--oro));
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.8);
+  transition: transform 0.2s;
+}
+
+.album-bottone:hover {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.album {
+  width: min(820px, calc(100vw - 20px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--inchiostro);
+  color-scheme: light;
+}
+
+.album::backdrop {
+  background: rgba(3, 6, 18, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.album-foglio {
+  position: relative;
+  max-height: min(88dvh, 860px);
+  overflow-y: auto;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffaf0, var(--carta));
+  box-shadow:
+    0 0 0 3px var(--oro-scuro),
+    0 0 0 9px var(--verde-scuro),
+    0 0 0 12px var(--oro-scuro),
+    0 40px 80px -20px rgba(0, 0, 0, 0.9);
+}
+
+.album-foglio h2 {
+  margin: 0;
+  font-family: var(--font-titolo);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  color: var(--verde-scuro);
+}
+
+.album-chiudi {
+  position: sticky;
+  float: right;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--oro-scuro);
+  font-weight: 900;
+  color: #fff;
+  cursor: pointer;
+  background: radial-gradient(circle at 32% 28%, #ef5068, var(--rosso) 55%, var(--rosso-scuro));
+}
+
+.album-conta {
+  margin: 4px 0 16px;
+}
+
+.album-medaglie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album-medaglie li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(90, 50, 10, 0.06);
+  border: 2px dashed rgba(90, 50, 10, 0.25);
+}
+
+.album-medaglie li > span {
+  grid-row: span 2;
+  font-size: 1.9rem;
+  line-height: 1;
+  filter: grayscale(1) opacity(0.55);
+}
+
+.album-medaglie b {
+  color: #7d6a58;
+}
+
+.album-medaglie small {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: #5b4636;
+}
+
+.album-medaglie li[data-trovato] {
+  background: linear-gradient(180deg, #fff6d6, #f7dd96);
+  border: 2px solid var(--oro-scuro);
+}
+
+.album-medaglie li[data-trovato] > span {
+  filter: drop-shadow(0 3px 3px rgba(90, 50, 0, 0.35));
+}
+
+.album-medaglie li[data-trovato] b {
+  color: var(--rosso-scuro);
+}
+
+.album-codice {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(20, 97, 63, 0.08);
+  border: 2px solid rgba(20, 97, 63, 0.3);
+}
+
+.album-codice label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+
+.album-codice div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.album-codice input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--oro-scuro);
+  font-family: var(--font-codice);
+  font-size: 1rem;
+  text-transform: uppercase;
+  color: var(--inchiostro);
+  background: #fff;
+}
+
+.album-codice button,
+.album-sensore button {
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--oro);
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(180deg, #2fa56f, var(--verde));
+}
+
+.album-codice p {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.album-sensore {
+  margin: 14px 0 0;
+  font-size: 0.92rem;
+}
+
+/* ============================== IL PROF CHE SBUCA ============================== */
+
+.sbirciata {
+  position: fixed;
+  z-index: 8;
+  right: 0;
+  top: 32%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  animation: sbirciata 5.4s ease-in-out both;
+}
+
+.sbirciata img {
+  width: clamp(120px, 26vw, 210px);
+  height: auto;
+  margin-right: -6%;
+  rotate: -10deg;
+  filter: drop-shadow(0 12px 12px rgba(0, 0, 20, 0.5));
+}
+
+.sbirciata p {
+  position: relative;
+  max-width: min(60vw, 320px);
+  margin: 0 -12px 0 0;
+  padding: 10px 16px;
+  border-radius: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--inchiostro);
+  background: #fff;
+  border: 3px solid var(--inchiostro);
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes sbirciata {
+  0%,
+  100% {
+    transform: translateX(110%);
+  }
+  12%,
+  86% {
+    transform: translateX(0);
+  }
+}
+
+/* ============================== IL GRINCH RUBA LE LUCI ============================== */
+
+html[data-grinch] .luci li {
+  animation: none;
+  opacity: 0.07;
+  box-shadow: none;
+}
+
+html[data-grinch] .scena {
+  filter: hue-rotate(250deg) saturate(1.5) brightness(0.8);
+  transition: filter 0.8s;
+}

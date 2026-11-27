@@ -11,6 +11,8 @@ export async function GET(request: NextRequest) {
       messaggio: "I'm a teapot — qui si serve solo cioccolata calda. ☕",
       panna: panna === "si" || panna === "sì" ? "Doppia, ovviamente." : "Prova con ?panna=si",
       morale: "Le attività arrivano un giorno alla volta. Nel frattempo, ripassa i codici di stato HTTP.",
+      codice: "TEIERA-418",
+      aCosaServe: "È un codice per l'album dei segreti: sul calendario digita «sudo», poi: riscatta TEIERA-418",
     },
     418,
   );

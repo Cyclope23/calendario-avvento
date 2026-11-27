@@ -33,6 +33,7 @@ export default function Neve() {
     let ventoMeta = 0;
     let cambioVento = 0;
     let fineBufera = 0;
+    let fineMatrix = 0;
     const mouse = { x: -9999, y: -9999 };
 
     // fiocco pre-disegnato (più veloce di tanti gradienti)
@@ -122,7 +123,14 @@ export default function Neve() {
         else if (f.x < -12) f.x = w + 12;
 
         ctx.globalAlpha = f.alfa;
-        ctx.drawImage(stampo, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+        if (t < fineMatrix) {
+          // pillola rossa: i fiocchi diventano cifre binarie verdi
+          ctx.fillStyle = "#4dff88";
+          ctx.font = `${Math.round(7 + f.r * 3)}px monospace`;
+          ctx.fillText(f.ampiezza > 21 ? "1" : "0", f.x, f.y);
+        } else {
+          ctx.drawImage(stampo, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+        }
       }
       ctx.globalAlpha = 1;
       quadro = requestAnimationFrame(disegna);
@@ -158,6 +166,10 @@ export default function Neve() {
     window.addEventListener("pointermove", alMouse, { passive: true });
     document.addEventListener("visibilitychange", avvia);
     riduci.addEventListener("change", avvia);
+    const via0 = ascolta("matrix", () => {
+      fineMatrix = performance.now() + 14000;
+      avvia();
+    });
     const via1 = ascolta("bufera", bufera);
     const via2 = ascolta("memoria", avvia);
 
@@ -167,6 +179,7 @@ export default function Neve() {
       window.removeEventListener("pointermove", alMouse);
       document.removeEventListener("visibilitychange", avvia);
       riduci.removeEventListener("change", avvia);
+      via0();
       via1();
       via2();
     };

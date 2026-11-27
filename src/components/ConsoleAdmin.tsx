@@ -761,6 +761,8 @@ function Anteprima() {
 
 function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
   const [foto, setFoto] = useState<string[] | null>(null);
+  const [frasi, setFrasi] = useState<Record<string, string>>({});
+  const [salvate, setSalvate] = useState<string | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [attesa, setAttesa] = useState(false);
   const [versione, setVersione] = useState(0); // per ricaricare le miniature dopo una sostituzione
@@ -768,8 +770,10 @@ function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
 
   useEffect(() => {
     let vivo = true;
-    void chiama<{ foto?: string[] }>("/api/admin/foto").then((r) => {
-      if (vivo) setFoto(r.dati?.foto ?? []);
+    void chiama<{ foto?: string[]; frasi?: Record<string, string[]> }>("/api/admin/foto").then((r) => {
+      if (!vivo) return;
+      setFoto(r.dati?.foto ?? []);
+      setFrasi(Object.fromEntries(Object.entries(r.dati?.frasi ?? {}).map(([n, f]) => [n, f.join("\n")])));
     });
     return () => {
       vivo = false;
@@ -806,6 +810,15 @@ function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
     if (r.dati?.foto) setFoto(r.dati.foto);
   };
 
+  const salvaFrasi = async (nome: string) => {
+    const r = await chiama<{ frasi?: Record<string, string[]> }>(
+      "/api/admin/foto",
+      invioJson("PUT", { nome, frasi: (frasi[nome] ?? "").split("\n") }),
+    );
+    setSalvate(r.ok ? nome : null);
+    if (!r.ok) setErrore(`Frasi di «${nome}» non salvate.`);
+  };
+
   return (
     <section className={stili.scheda}>
       <h2>Foto dei docenti per le caselle scherzo</h2>
@@ -813,7 +826,8 @@ function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
         Ritagli del volto (meglio in PNG con sfondo trasparente, massimo 1,5 MB): negli scherzi i prof «sbucano» a
         controllare e nel finale compaiono col cappello di Babbo Natale. Il nome del file diventa il nome della foto
         (<code>rossi.png</code> → <code>rossi</code>). Compaiono anche in un easter egg sempre
-        attivo (digitando <code>prof</code>): non caricare foto che non vuoi mostrare agli studenti.
+        attivo (digitando <code>prof</code>): non caricare foto che non vuoi mostrare agli studenti. Le <b>frasi
+        celebri</b> compaiono quando uno studente digita il nome della foto sul calendario: il prof sbuca e ne dice una.
       </p>
 
       {foto && foto.length > 0 && (
@@ -826,6 +840,21 @@ function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
               <button type="button" onClick={() => void elimina(nome)} aria-label={`Elimina la foto ${nome}`}>
                 ✕
               </button>
+              <label>
+                Frasi celebri (una per riga)
+                <textarea
+                  rows={4}
+                  maxLength={1300}
+                  value={frasi[nome] ?? ""}
+                  placeholder={"Avete consegnato su Teams?\nSalvate. Spesso."}
+                  onChange={(e) => {
+                    setSalvate(null);
+                    setFrasi((f) => ({ ...f, [nome]: e.target.value }));
+                  }}
+                  onBlur={() => void salvaFrasi(nome)}
+                />
+              </label>
+              <small role="status">{salvate === nome ? "✓ salvate" : "\u00a0"}</small>
             </li>
           ))}
         </ul>

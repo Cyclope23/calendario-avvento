@@ -136,3 +136,66 @@ export async function salvaFoto(nome: string, dati: Uint8Array): Promise<void> {
   }
   cache = null;
 }
+
+/* ------------------------------ frasi celebri ------------------------------ */
+
+const FRASI_BLOB = "calendario-avvento/frasi.json";
+let cacheFrasi: { dati: Record<string, string[]>; letto: number } | null = null;
+
+/** Ripulisce un elenco di frasi: testo non vuoto, massimo 10 frasi da 120 caratteri. */
+export function pulisciFrasi(valore: unknown): string[] {
+  const righe = Array.isArray(valore) ? valore : typeof valore === "string" ? valore.split("\n") : [];
+  return righe
+    .filter((r): r is string => typeof r === "string")
+    .map((r) => r.trim().slice(0, 120))
+    .filter(Boolean)
+    .slice(0, 10);
+}
+
+function controllaFrasi(dati: unknown): Record<string, string[]> {
+  const esito: Record<string, string[]> = {};
+  if (typeof dati !== "object" || dati === null) return esito;
+  for (const [nome, frasi] of Object.entries(dati as Record<string, unknown>)) {
+    const pulite = pulisciFrasi(frasi);
+    if (NOME_VALIDO.test(nome) && pulite.length) esito[nome] = pulite;
+  }
+  return esito;
+}
+
+export async function leggiFrasi(): Promise<Record<string, string[]>> {
+  if (cacheFrasi && Date.now() - cacheFrasi.letto < DURATA_CACHE_MS) return cacheFrasi.dati;
+  let dati: Record<string, string[]> = {};
+  try {
+    if (tipoArchivio() === "blob") {
+      const { get } = await import("@vercel/blob");
+      const r = await get(FRASI_BLOB, { access: accessoBlob(), useCache: false });
+      if (r && r.statusCode === 200 && r.stream) dati = controllaFrasi(JSON.parse(await new Response(r.stream).text()));
+    } else {
+      dati = controllaFrasi(JSON.parse(await fs.readFile(path.join(/* turbopackIgnore: true */ cartella(), "frasi.json"), "utf8")));
+    }
+  } catch {
+    /* nessuna frase salvata (o file illeggibile): si parte da zero */
+  }
+  cacheFrasi = { dati, letto: Date.now() };
+  return dati;
+}
+
+export async function salvaFrasi(nome: string, frasi: string[]): Promise<Record<string, string[]>> {
+  if (!NOME_VALIDO.test(nome)) throw new Error("nome non valido");
+  cacheFrasi = null;
+  const tutte = { ...(await leggiFrasi()) };
+  const pulite = pulisciFrasi(frasi);
+  if (pulite.length) tutte[nome] = pulite;
+  else delete tutte[nome];
+
+  const testo = JSON.stringify(tutte, null, 2);
+  if (tipoArchivio() === "blob") {
+    const { put } = await import("@vercel/blob");
+    await put(FRASI_BLOB, testo, { access: accessoBlob(), allowOverwrite: true, addRandomSuffix: false, contentType: "application/json" });
+  } else {
+    await fs.mkdir(/* turbopackIgnore: true */ cartella(), { recursive: true });
+    await fs.writeFile(path.join(/* turbopackIgnore: true */ cartella(), "frasi.json"), testo, "utf8");
+  }
+  cacheFrasi = { dati: tutte, letto: Date.now() };
+  return tutte;
+}

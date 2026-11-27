@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ascolta, movimentoRidotto } from "@/lib/cliente";
+import { scopri } from "@/lib/segreti";
 
 /**
- * Easter egg: Babbo Natale e un elfo attraversano lo schermo… con le facce dei prof.
- * Parte digitando "prof", dal terminale degli elfi, col codice Konami e, ogni tanto, da sola.
- * Se non ci sono foto caricate non succede nulla.
+ * Easter egg con le facce dei prof (se non ci sono foto caricate non succede nulla):
+ *  - PARATA: Babbo Natale e un elfo attraversano lo schermo. Parte digitando "prof",
+ *    dal terminale degli elfi, col codice Konami e, ogni tanto, da sola.
+ *  - SBIRCIATA: digitando il cognome di un prof, lui sbuca dal bordo e dice una delle
+ *    sue frasi celebri (si scrivono dalla console docenti).
  */
 
 function CorpoBabbo() {
@@ -94,32 +97,56 @@ function CappelloElfo() {
 
 const BATTUTE = ["Ho ho ho!", "Al lavoro, elfi!", "Buon Natale!", "Consegnate su Teams!"];
 
+/** Frasi usate quando un prof non ne ha ancora scritte di sue. */
+const FRASI_DI_RISERVA = [
+  "Avete consegnato su Teams?",
+  "Questa la chiedo all'interrogazione.",
+  "Commentate il codice!",
+  "Salvate. Spesso.",
+  "Chi ha toccato il mio PC?",
+];
+
+interface Archivio {
+  foto: string[];
+  frasi: Record<string, string[]>;
+}
+
+const indirizzo = (nome: string) => `/api/foto?nome=${encodeURIComponent(nome)}`;
+
 export default function Parata() {
   const [giro, setGiro] = useState(0);
   const [foto, setFoto] = useState<string[]>([]);
+  const [sbirciata, setSbirciata] = useState<{ n: number; src: string; frase: string } | null>(null);
   const inCorso = useRef(false);
-  const nomi = useRef<string[] | null>(null);
+  const archivio = useRef<Archivio | null>(null);
 
   useEffect(() => {
     let vivo = true;
     const timer: Array<ReturnType<typeof setTimeout>> = [];
 
-    const parti = async () => {
+    const carica = async (): Promise<Archivio | null> => {
+      if (archivio.current) return archivio.current;
+      try {
+        const r = await fetch("/api/foto", { cache: "no-store" });
+        if (!r.ok) return null;
+        const dati = (await r.json()) as Partial<Archivio>;
+        archivio.current = { foto: dati.foto ?? [], frasi: dati.frasi ?? {} };
+        return archivio.current;
+      } catch {
+        return null;
+      }
+    };
+
+    const parti = async (voluta: boolean) => {
       if (inCorso.current || movimentoRidotto() || document.hidden) return;
       inCorso.current = true;
-      try {
-        if (nomi.current === null) {
-          const r = await fetch("/api/foto", { cache: "no-store" });
-          nomi.current = r.ok ? (((await r.json()) as { foto?: string[] }).foto ?? []) : [];
-        }
-      } catch {
-        nomi.current = null;
-      }
-      if (!vivo || !nomi.current?.length) {
+      const dati = await carica();
+      if (!vivo || !dati?.foto.length) {
         inCorso.current = false;
         return;
       }
-      setFoto(nomi.current.slice(0, 4).map((n) => `/api/foto?nome=${encodeURIComponent(n)}`));
+      if (voluta) scopri("prof");
+      setFoto(dati.foto.slice(0, 4).map(indirizzo));
       setGiro((g) => g + 1);
       timer.push(
         setTimeout(() => {
@@ -129,32 +156,54 @@ export default function Parata() {
       );
     };
 
-    const via = ascolta("parata", () => void parti());
+    const sbircia = async (e: Event) => {
+      const nome = (e as CustomEvent<string>).detail;
+      const dati = await carica();
+      if (!vivo || !dati?.foto.includes(nome)) return;
+      const frasi = dati.frasi[nome]?.length ? dati.frasi[nome] : FRASI_DI_RISERVA;
+      scopri("frase");
+      setSbirciata((s) => ({ n: (s?.n ?? 0) + 1, src: indirizzo(nome), frase: frasi[Math.floor(Math.random() * frasi.length)] }));
+      timer.push(setTimeout(() => vivo && setSbirciata(null), 5600));
+    };
+
+    const via1 = ascolta("parata", () => void parti(true));
+    const via2 = ascolta("sbircia", (e) => void sbircia(e));
     // ogni tanto passano da soli: la prima volta dopo un minuto e mezzo, poi ogni sei minuti
-    timer.push(setTimeout(() => void parti(), 90_000));
-    const ogniTanto = setInterval(() => void parti(), 6 * 60_000);
+    timer.push(setTimeout(() => void parti(false), 90_000));
+    const ogniTanto = setInterval(() => void parti(false), 6 * 60_000);
 
     return () => {
       vivo = false;
-      via();
+      via1();
+      via2();
       timer.forEach(clearTimeout);
       clearInterval(ogniTanto);
     };
   }, []);
 
-  if (!foto.length) return null;
-
   return (
-    <div key={giro} className="parata" aria-hidden="true">
-      {foto.map((src, i) => (
-        <div key={src} className="parata-personaggio" style={{ animationDelay: `${-0.17 * i}s` }}>
-          <span className="parata-fumetto">{BATTUTE[i % BATTUTE.length]}</span>
-          {i % 2 === 0 ? <CorpoBabbo /> : <CorpoElfo />}
-          {/* eslint-disable-next-line @next/next/no-img-element -- foto servita dall'API */}
-          <img className="parata-faccia" src={src} alt="" />
-          {i % 2 === 0 ? <CappelloBabbo /> : <CappelloElfo />}
+    <>
+      {foto.length > 0 && (
+        <div key={giro} className="parata" aria-hidden="true">
+          {foto.map((src, i) => (
+            <div key={src} className="parata-personaggio" style={{ animationDelay: `${-0.17 * i}s` }}>
+              <span className="parata-fumetto">{BATTUTE[i % BATTUTE.length]}</span>
+              {i % 2 === 0 ? <CorpoBabbo /> : <CorpoElfo />}
+              {/* eslint-disable-next-line @next/next/no-img-element -- foto servita dall'API */}
+              <img className="parata-faccia" src={src} alt="" />
+              {i % 2 === 0 ? <CappelloBabbo /> : <CappelloElfo />}
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+
+      {sbirciata && (
+        <div key={sbirciata.n} className="sbirciata" role="status">
+          <p>{sbirciata.frase}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- foto servita dall'API */}
+          <img src={sbirciata.src} alt="" />
+        </div>
+      )}
+    </>
   );
 }

@@ -1,6 +1,17 @@
 import { connection, type NextRequest } from "next/server";
 import { archivioScrivibile } from "@/lib/archivio";
-import { elencaFoto, eliminaFoto, formatoImmagine, leggiFoto, normalizzaNomeFoto, PESO_MASSIMO_FOTO, salvaFoto } from "@/lib/foto";
+import {
+  elencaFoto,
+  eliminaFoto,
+  formatoImmagine,
+  leggiFoto,
+  leggiFrasi,
+  normalizzaNomeFoto,
+  PESO_MASSIMO_FOTO,
+  pulisciFrasi,
+  salvaFoto,
+  salvaFrasi,
+} from "@/lib/foto";
 import { erroreServer, json, soloAdmin } from "@/lib/http";
 
 /** Elenco delle foto caricate; con ?nome=… restituisce l'immagine (miniatura in console). */
@@ -11,7 +22,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const nome = request.nextUrl.searchParams.get("nome");
-    if (nome === null) return json({ foto: await elencaFoto() });
+    if (nome === null) return json({ foto: await elencaFoto(), frasi: await leggiFrasi() });
 
     const foto = await leggiFoto(nome);
     if (!foto) return json({ errore: "non-trovata", messaggio: "Foto non trovata." }, 404);
@@ -60,6 +71,30 @@ export async function POST(request: Request) {
   try {
     await salvaFoto(nome, dati);
     return json({ nome, foto: await elencaFoto() });
+  } catch (e) {
+    return erroreServer(e);
+  }
+}
+
+/** Salva le frasi celebri di un docente. Corpo: { nome: "rossi", frasi: ["…", "…"] } */
+export async function PUT(request: Request) {
+  const negato = await soloAdmin(request, true);
+  if (negato) return negato;
+
+  let corpo: { nome?: unknown; frasi?: unknown };
+  try {
+    corpo = await request.json();
+  } catch {
+    return json({ errore: "richiesta-non-valida", messaggio: "Richiesta non valida." }, 400);
+  }
+  const nome = typeof corpo.nome === "string" ? normalizzaNomeFoto(corpo.nome) : null;
+  if (!nome) return json({ errore: "nome-non-valido", messaggio: "Nome non valido." }, 400);
+  if (!archivioScrivibile()) {
+    return json({ errore: "archivio", messaggio: "Archivio non configurato: serve lo store Blob." }, 503);
+  }
+
+  try {
+    return json({ frasi: await salvaFrasi(nome, pulisciFrasi(corpo.frasi)) });
   } catch (e) {
     return erroreServer(e);
   }

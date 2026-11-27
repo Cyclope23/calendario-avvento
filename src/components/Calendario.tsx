@@ -9,6 +9,7 @@ import { casuale } from "@/lib/casuale";
 import { avvisa, emetti, movimentoRidotto, scriviMemoria, suona, useMemoria } from "@/lib/cliente";
 import { AUTORI, INFO_CLASSI, INFO_DISCIPLINE, percorsoCalendario, SORPRESE, type Disciplina } from "@/lib/config";
 import { cannoni, fuochi, scoppio } from "@/lib/coriandoli";
+import { scopri } from "@/lib/segreti";
 import stili from "./Calendario.module.css";
 import Casella from "./Casella";
 import ContoAllaRovescia from "./ContoAllaRovescia";
@@ -164,6 +165,7 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
 
     if (n === 5) {
       avvisa("Cinque tentativi sulla stessa casella? Il Grinch approva. La casella no.", "😈");
+      scopri("testardo");
       return;
     }
     const sblocco = stato.inizio + (giorno - 1) * GIORNO_MS;

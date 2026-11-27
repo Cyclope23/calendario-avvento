@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { emetti, suona } from "@/lib/cliente";
+import { riscatta, scopri, SEGRETI, segretiTrovati } from "@/lib/segreti";
 
 const BENVENUTO = [
   "ElfOS 25.12 (kernel renna-6.1) — Officina di Babbo Natale",
@@ -20,7 +21,10 @@ const FILE: Record<string, string> = {
 
 type Esito = string | Promise<string>;
 
-function esegui(riga: string): Esito | null {
+/** Valori speciali: chiudere il terminale, oppure mostrare la cronologia (la conosce solo il componente). */
+const USCITA = Symbol("uscita");
+
+function esegui(riga: string): Esito | null | typeof USCITA {
   const [comando, ...argomenti] = riga.trim().split(/\s+/);
   const resto = argomenti.join(" ");
 
@@ -36,9 +40,14 @@ function esegui(riga: string): Esito | null {
         "  date               ora del server (l'unica che conta)",
         "  apri <giorno>      prova ad aprire una casella",
         "  sudo <comando>     …prova pure",
-        "  neve | slitta | stella | jingle | prof",
+        "  riscatta <codice>  riscatta un codice segreto trovato in giro",
+        "  segreti            apre l'album dei segreti",
+        "  caccia             come comincia la caccia al tesoro",
+        "  base64 -d <testo>  decodifica un testo in base64",
+        "  git log | top | traceroute polo-nord | ssh babbo@polo-nord",
+        "  neve | slitta | stella | jingle | prof | matrix | sl",
         "  ping polo-nord     controlla la connessione",
-        "  whoami | clear | exit",
+        "  whoami | history | clear | exit",
       ].join("\n");
     case "ls":
       return Object.keys(FILE).join("   ");
@@ -76,6 +85,7 @@ function esegui(riga: string): Esito | null {
         .then(async (r) => {
           if (r.status === 403) {
             const corpo = (await r.json()) as { messaggio: string };
+            scopri("impaziente");
             return `HTTP 403 Forbidden\n${corpo.messaggio}`;
           }
           return `HTTP ${r.status} — la casella ${giorno} è già aperta: chiudi il terminale e cliccala.`;
@@ -88,6 +98,89 @@ function esegui(riga: string): Esito | null {
         "[sudo] password di elfo-stagista: ********\n" +
         "elfo-stagista non è nel file sudoers. Questo incidente verrà segnalato a Babbo Natale."
       );
+    case "riscatta":
+      if (!resto) return "uso: riscatta <codice>";
+      return riscatta(resto);
+    case "segreti":
+    case "album":
+      emetti("album");
+      return `Hai trovato ${segretiTrovati().length} segreti su ${SEGRETI.length}. Apro l'album…`;
+    case "caccia":
+      return (
+        "Caccia al tesoro in 5 tappe.\n" +
+        "Tappa 1: il sorgente di questa pagina (Ctrl+U, oppure tasto destro → Visualizza sorgente).\n" +
+        "Cerca un commento. Da lì in poi ti servono: scheda Rete, base64, una richiesta POST.\n" +
+        "Qui dentro trovi un aiuto: base64 -d <testo>"
+      );
+    case "base64": {
+      const testo = argomenti.filter((a) => a !== "-d" && a !== "--decode").join("");
+      if (!testo) return "uso: base64 -d <testo>";
+      try {
+        const byte = Uint8Array.from(atob(testo), (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(byte);
+      } catch {
+        return "base64: input non valido";
+      }
+    }
+    case "sl":
+      emetti("slitta");
+      scopri("treno");
+      return (
+        "      ====        ________                ___________\n" +
+        "  _D _|  |_______/        \\__I_I_____===__|_________|\n" +
+        "   |(_)---  |   H\\________/ |   |        =|___ ___|\n" +
+        "   /     |  |   H  |  |     |   |         ||_| |_||\n" +
+        "Volevi scrivere «ls»? Intanto è partita la slitta."
+      );
+    case "git":
+      if (argomenti[0] !== "log") return "git: prova «git log»";
+      return [
+        "commit 25122026 (HEAD -> natale)",
+        "Author: Babbo Natale <babbo@polo-nord>",
+        "    fix: le renne non partivano con la neve fresca",
+        "",
+        "commit 24122026",
+        "Author: Elfo Stagista <stagista@polo-nord>",
+        "    feat: aggiunti 2 miliardi di regali (non testato)",
+        "",
+        "commit 06122026",
+        "Author: Il Grinch <grinch@monte-briciolaio>",
+        "    revert: \"Natale\"   ← respinto in code review",
+      ].join("\n");
+    case "top":
+    case "ps":
+      return [
+        "  PID UTENTE     %CPU  COMANDO",
+        "    1 babbo       2.0  lista-buoni --aggiorna",
+        "   24 elfo-capo  87.5  impacchetta --tutto --subito",
+        "   25 rudolph     0.3  naso --luminosita=max",
+        "  404 grinch      0.0  [zombie]",
+        " 1225 stagista   99.9  cerca-soluzioni-in-anticipo (inutile)",
+      ].join("\n");
+    case "traceroute":
+    case "tracert":
+      return [
+        "traceroute verso polo-nord, 9 salti al massimo",
+        " 1  casa-tua        1 ms",
+        " 2  dasher          8 ms",
+        " 3  dancer         12 ms",
+        " 4  prancer        15 ms",
+        " 5  vixen          19 ms",
+        " 6  comet          21 ms",
+        " 7  cupid          22 ms",
+        " 8  donner-blitzen 24 ms",
+        " 9  rudolph        25 ms  (naso rosso: destinazione raggiunta)",
+      ].join("\n");
+    case "ssh":
+      return "babbo@polo-nord: Permission denied (publickey, biscotti). Hai provato a lasciare latte e biscotti?";
+    case "matrix":
+      emetti("matrix");
+      scopri("matrix");
+      return "Pillola rossa ingerita. Guarda la neve.";
+    case "history":
+      return null;
+    case "man":
+      return "NATALE(25)\n\nNOME\n    natale — festa annuale; vedi anche: riposo(1), panettone(8)\n\nBUG\n    Dura troppo poco.";
     case "rm":
       return "rm: impossibile rimuovere il Natale: operazione non permessa";
     case "ping":
@@ -125,7 +218,7 @@ function esegui(riga: string): Esito | null {
     case "exit":
     case "quit":
     case "logout":
-      return null;
+      return USCITA;
     default:
       return `${comando}: comando non trovato. Prova "help".`;
   }
@@ -159,12 +252,13 @@ export default function Terminale({ onChiudi }: { onChiudi: () => void }) {
       setRighe([]);
       return;
     }
-    const esito = esegui(riga);
-    if (esito === null) {
+    const prompt = `elfo@polo-nord:~$ ${riga}`;
+    let esito = esegui(riga);
+    if (esito === USCITA) {
       onChiudi();
       return;
     }
-    const prompt = `elfo@polo-nord:~$ ${riga}`;
+    if (esito === null) esito = storia.current.map((c, i) => `${String(i + 1).padStart(3)}  ${c}`).join("\n"); // history
     if (typeof esito === "string") {
       setRighe((r) => [...r, prompt, ...(esito ? [esito] : [])].slice(-200));
     } else {

@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Berkshire_Swash, Fraunces, JetBrains_Mono, Nunito } from "next/font/google";
+import Album from "@/components/Album";
 import Avvisi from "@/components/Avvisi";
 import Luci from "@/components/Luci";
 import Neve from "@/components/Neve";
 import Parata from "@/components/Parata";
 import Scena from "@/components/Scena";
 import UovaDiPasqua from "@/components/UovaDiPasqua";
+import { TAPPA_1 } from "@/lib/caccia";
 import "./globals.css";
 import "./prosa.css";
 
@@ -34,6 +36,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="it" className={`${titolo.variable} ${numeri.variable} ${testo.variable} ${codice.variable}`}>
       <body>
+        {/* Tappa 1 della caccia al tesoro: un commento visibile solo nel sorgente della pagina */}
+        <div hidden dangerouslySetInnerHTML={{ __html: `<!-- 🎄 ${TAPPA_1} -->` }} />
         <Scena />
         <Neve />
         <div className="contenuto">
@@ -41,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </div>
         <Parata />
+        <Album />
         <Avvisi />
         <UovaDiPasqua />
       </body>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ascolta, avvisa, emetti } from "@/lib/cliente";
+import { scopri } from "@/lib/segreti";
 
 const DESIDERI = [
   "Esprimi un desiderio… (no, le soluzioni in anticipo non valgono).",
@@ -35,6 +36,7 @@ export default function CieloVivo() {
       if (Math.hypot(dx, dy) <= b.width / 2 + 6) {
         emetti("stella");
         avvisa(DESIDERI[desideri.current++ % DESIDERI.length], "🌠");
+        scopri("luna");
       }
     };
     window.addEventListener("click", alClic);

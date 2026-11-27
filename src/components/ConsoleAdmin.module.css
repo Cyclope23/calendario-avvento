@@ -608,7 +608,7 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  width: 120px;
+  width: min(260px, 100%);
   padding: 10px 8px 8px;
   border-radius: 14px;
   background: #fff;
@@ -632,4 +632,31 @@
   color: var(--rosso-scuro);
   background: #fff;
   cursor: pointer;
+}
+
+.foto label {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #5b4636;
+}
+
+.foto textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--oro-scuro);
+  font: inherit;
+  font-weight: 400;
+  font-size: 0.86rem;
+  color: var(--inchiostro);
+  background: #fff;
+  resize: vertical;
+}
+
+.foto small {
+  font-size: 0.74rem;
+  color: var(--verde);
 }

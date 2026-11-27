@@ -23,6 +23,9 @@ o chiamare le API a mano non serve a nulla.
 - **Per i docenti** — console protetta da password: si carica un file JSON, il sistema lo controlla
   (errori spiegati attività per attività), mostra l'anteprima e pubblica. Tabella di ciò che è caricato,
   anteprima del calendario simulando un giorno qualsiasi, copia di sicurezza scaricabile.
+- **Album dei segreti** — il calendario nasconde 18 sorprese: parole magiche, un terminale, una caccia al
+  tesoro in 5 tappe che fa usare sorgente, intestazioni HTTP, base64 e richieste POST. Ogni segreto trovato
+  vale una medaglia (l'album resta sul dispositivo dello studente). Qui non diciamo dove sono. 😉
 - **Caselle scherzo** — una finta verifica a sorpresa, un errore di sistema, il Grinch che ruba il compito…
   e poi «Scherzetto! Giorno libero», volendo con le facce dei prof.
 - **Atmosfera natalizia** — neve che scansa il mouse, luci, slitta, aurora, villaggio innevato, caselle che
@@ -152,6 +155,9 @@ di Babbo Natale. Le foto non stanno in questo repository: vivono nell'archivio p
 e si possono sostituire o eliminare in ogni momento. In locale basta metterle nella cartella `data/`
 (`data/rossi.png` → foto `rossi`).
 
+**Frasi celebri.** Sotto ogni foto, in console, si possono scrivere le frasi tipiche di quel docente
+(una per riga): compaiono in uno dei segreti del calendario.
+
 ## Perché gli studenti non possono aprire le caselle in anticipo
 
 Il codice di questo progetto è pubblico, e va bene così: la protezione non dipende dal tenerlo nascosto.
@@ -179,6 +185,7 @@ Variabili d'ambiente (vedi [`.env.example`](.env.example)):
 | `SESSION_SECRET` | facoltativa, segreto aggiuntivo per la sessione docenti |
 | `ANNO_CALENDARIO` | facoltativa, fissa l'edizione (es. `2026`) |
 | `AVVENTO_DATA_DIR` | facoltativa, cartella del file dati (predefinita `./data`) |
+| `CODICE_TESORO` | facoltativa, codice finale della caccia al tesoro (così non coincide con quello scritto in questo repository) |
 
 **Su Vercel** (consigliato: HTTPS incluso, nessun server da custodire): importa questo repository, imposta
 `ADMIN_PASSWORD`, poi crea uno store **Blob con accesso privato** (Storage → Blob) e collegalo al progetto.
