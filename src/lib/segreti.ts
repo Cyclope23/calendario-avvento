@@ -37,6 +37,7 @@ export const SEGRETI: Segreto[] = [
   { id: "cioccolata", nome: "Sommelier di cioccolata", icona: "☕", indizio: "Un'API che non serve caffè. Codice di stato 418." },
   { id: "robots", nome: "Robot gentile", icona: "🤖", indizio: "C'è un file che dice ai motori di ricerca dove non andare." },
   { id: "caccia", nome: "Cacciatore di tesori", icona: "🏴‍☠️", indizio: "Cinque tappe. Si parte dal sorgente della pagina (Ctrl+U).", tastiera: true },
+  { id: "pasticcere", nome: "Pasticcere", icona: "🥧", indizio: "Una ricetta in due ingredienti: il forno si accende prima di Natale… per pochi.", tastiera: true },
 ];
 
 const CHIAVE = "avvento:segreti";

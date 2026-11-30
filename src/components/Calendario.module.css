@@ -844,3 +844,84 @@
     display: inline;
   }
 }
+
+/* ------------------------- casella 25: il forno ------------------------- */
+
+.forno {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 16px;
+  width: 100%;
+  margin-top: clamp(22px, 5cqi, 34px);
+  padding: 14px clamp(14px, 3cqi, 26px);
+  border: 3px dashed var(--oro-scuro);
+  border-radius: 20px;
+  color: var(--ghiaccio);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background:
+    repeating-linear-gradient(135deg, rgba(244, 201, 93, 0.06) 0 14px, transparent 14px 28px),
+    linear-gradient(180deg, #2a1a12, #170d08);
+  box-shadow: var(--ombra-morbida);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.forno:hover,
+.forno:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px rgba(244, 201, 93, 0.35), var(--ombra-morbida);
+}
+
+.forno[data-aperto] {
+  border-style: solid;
+  border-color: var(--oro);
+  color: var(--inchiostro);
+  background: linear-gradient(180deg, #fff2bf, var(--oro) 60%, var(--oro-scuro));
+  animation: forno-acceso 2.6s ease-in-out infinite;
+}
+
+@keyframes forno-acceso {
+  50% {
+    box-shadow: 0 0 28px 4px rgba(244, 201, 93, 0.55), var(--ombra-morbida);
+  }
+}
+
+.fornoNumero {
+  font-family: var(--font-numeri);
+  font-size: clamp(2.4rem, 9cqi, 3.4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--oro);
+}
+
+.forno[data-aperto] .fornoNumero {
+  color: var(--rosso-scuro);
+}
+
+.fornoTesto {
+  display: grid;
+  gap: 2px;
+}
+
+.fornoTesto b {
+  font-size: 1.08rem;
+}
+
+.fornoTesto small {
+  font-size: 0.84rem;
+  opacity: 0.85;
+}
+
+.fornoIcona {
+  font-size: clamp(1.8rem, 7cqi, 2.6rem);
+}
+
+.forno[data-scossa="0"] {
+  animation: scuoti-a 0.5s;
+}
+
+.forno[data-scossa="1"] {
+  animation: scuoti-b 0.5s;
+}

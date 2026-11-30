@@ -22,6 +22,8 @@ export interface StatoCalendario {
   oggi: number | null;
   prossimoSblocco: number | null;
   natale: boolean;
+  /** Casella 25 («Torta in faccia»): aperta dal 25 dicembre, o prima con la ricetta segreta. */
+  forno: boolean;
   /** Valore di anteprima accettato (solo docenti), altrimenti null. */
   anteprima: string | null;
   /** Discipline che hanno attività caricate per questa classe. */
@@ -55,6 +57,7 @@ export function costruisciStato(
   disciplina: string,
   tempo: StatoTempo,
   anteprima: string | null,
+  forno = false,
 ): StatoCalendario {
   const caselle: CasellaPubblica[] = [];
   for (let giorno = 1; giorno <= GIORNI; giorno++) {
@@ -78,6 +81,7 @@ export function costruisciStato(
     oggi: tempo.oggi,
     prossimoSblocco: tempo.prossimoSblocco,
     natale: tempo.natale,
+    forno,
     anteprima,
     discipline: disciplineConfigurate(doc)[classe] ?? [],
     caselle,

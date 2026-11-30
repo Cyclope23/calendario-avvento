@@ -18,7 +18,12 @@ function firma(chiave: Buffer, scadenza: string): Buffer {
 }
 
 export function creaToken(chiave: Buffer, adesso: number): string {
-  const scadenza = String(adesso + DURATA_SESSIONE_MS);
+  return creaTokenFino(chiave, adesso + DURATA_SESSIONE_MS);
+}
+
+/** Token firmato valido fino all'istante indicato (millisecondi). */
+export function creaTokenFino(chiave: Buffer, scadenzaMs: number): string {
+  const scadenza = String(Math.floor(scadenzaMs));
   return `${scadenza}.${firma(chiave, scadenza).toString("base64url")}`;
 }
 

@@ -23,9 +23,12 @@ o chiamare le API a mano non serve a nulla.
 - **Per i docenti** — console protetta da password: si carica un file JSON, il sistema lo controlla
   (errori spiegati attività per attività), mostra l'anteprima e pubblica. Tabella di ciò che è caricato,
   anteprima del calendario simulando un giorno qualsiasi, copia di sicurezza scaricabile.
-- **Album dei segreti** — il calendario nasconde 18 sorprese: parole magiche, un terminale, una caccia al
+- **Album dei segreti** — il calendario nasconde 19 sorprese: parole magiche, un terminale, una caccia al
   tesoro in 5 tappe che fa usare sorgente, intestazioni HTTP, base64 e richieste POST. Ogni segreto trovato
   vale una medaglia (l'album resta sul dispositivo dello studente). Qui non diciamo dove sono. 😉
+- **Casella 25: «Torta in faccia»** — un mini sparatutto in prima persona in cui si lanciano torte ai prof
+  (con le loro foto). Si apre per tutti il 25 dicembre; prima, solo per chi ricompone una ricetta segreta
+  nascosta tra gli easter egg. Anche questo lo decide il server.
 - **Caselle scherzo** — una finta verifica a sorpresa, un errore di sistema, il Grinch che ruba il compito…
   e poi «Scherzetto! Giorno libero», volendo con le facce dei prof.
 - **Atmosfera natalizia** — neve che scansa il mouse, luci, slitta, aurora, villaggio innevato, caselle che
@@ -186,6 +189,7 @@ Variabili d'ambiente (vedi [`.env.example`](.env.example)):
 | `ANNO_CALENDARIO` | facoltativa, fissa l'edizione (es. `2026`) |
 | `AVVENTO_DATA_DIR` | facoltativa, cartella del file dati (predefinita `./data`) |
 | `CODICE_TESORO` | facoltativa, codice finale della caccia al tesoro (così non coincide con quello scritto in questo repository) |
+| `RICETTA_FORNO` | facoltativa, i due ingredienti che aprono la casella 25 prima di Natale, nel formato `PRIMO-SECONDO` (così non coincidono con quelli scritti in questo repository) |
 
 **Su Vercel** (consigliato: HTTPS incluso, nessun server da custodire): importa questo repository, imposta
 `ADMIN_PASSWORD`, poi crea uno store **Blob con accesso privato** (Storage → Blob) e collegalo al progetto.

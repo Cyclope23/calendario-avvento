@@ -17,7 +17,46 @@ const FILE: Record<string, string> = {
   "lista_buoni.txt": "Tutti gli studenti che consegnano su Teams in tempo.\n(La lista è ancora in aggiornamento…)",
   "lista_cattivi.txt": "1. Chi cambia la data di Windows\n2. Chi chiama /api/attivita?giorno=24 con curl\n3. Il Grinch",
   "soluzioni.zip": "Errore: archivio cifrato con chiave RSA-4096 custodita dalla Befana.",
+  "ricetta.txt":
+    "TORTA DI NATALE — ricetta segreta del forno della casella 25\n" +
+    "Ingredienti: 2. Il forno si accende il 25 dicembre… oppure prima, per chi li trova entrambi.\n" +
+    "  1. È qui, ma chi lo ha nascosto conosceva bene ls. I file che iniziano con un punto non si vedono.\n" +
+    "  2. Lo custodisce la console del browser. Chiedi prima a babbo(): lui sa chi chiamare.\n" +
+    "Quando li hai: inforna PRIMO-SECONDO",
 };
+
+/** File nascosti: compaiono solo con «ls -a». */
+const NASCOSTI = [".", "..", ".ingrediente"];
+
+async function inforna(ricetta: string): Promise<string> {
+  try {
+    const r = await fetch("/api/forno", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ricetta }),
+    });
+    const dati = (await r.json()) as { ok?: boolean; messaggio?: string };
+    if (!dati.ok) {
+      suona("no");
+      return `inforna: ${dati.messaggio ?? "qualcosa è andato storto"}`;
+    }
+    scopri("pasticcere");
+    emetti("forno");
+    suona("jingle");
+    return [
+      "Preriscaldamento… 180 °C… 200 °C… 🔥",
+      "    (  )   (   )  )",
+      "     ) (    )  (  (",
+      "   _____________________",
+      "  |  🥧 🥧 🥧 🥧 🥧 🥧 🥧  |",
+      "  |_____________________|",
+      dati.messaggio ?? "Il forno è acceso!",
+      "Chiudi il terminale (exit) e cerca la casella 25. Shh: non dirlo a tutti.",
+    ].join("\n");
+  } catch {
+    return "inforna: server non raggiungibile";
+  }
+}
 
 type Esito = string | Promise<string>;
 
@@ -50,9 +89,16 @@ function esegui(riga: string): Esito | null | typeof USCITA {
         "  whoami | history | clear | exit",
       ].join("\n");
     case "ls":
-      return Object.keys(FILE).join("   ");
+    case "dir":
+      return [...(/^-\w*a/.test(resto) ? NASCOSTI : []), ...Object.keys(FILE)].join("   ");
     case "cat":
       if (!resto) return "cat: quale file?";
+      if (resto === ".ingrediente" || resto === "./.ingrediente") {
+        return fetch("/api/forno?ingrediente=1", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d: { testo: string; nota: string }) => `Ingrediente n. 1: ${d.testo}\n(${d.nota})`)
+          .catch(() => "cat: .ingrediente: il server non risponde");
+      }
       return FILE[resto] ?? `cat: ${resto}: file o directory non esistente`;
     case "whoami":
       return "elfo-stagista (gruppi: impacchettatori, non-sudoers)";
@@ -92,7 +138,14 @@ function esegui(riga: string): Esito | null | typeof USCITA {
         })
         .catch(() => "apri: server non raggiungibile");
     }
+    case "inforna":
+    case "inforno":
+      if (!resto) return "uso: inforna PRIMO-SECONDO   (leggi ricetta.txt)";
+      return inforna(resto);
     case "sudo":
+      if (argomenti[0]?.toLowerCase() === "inforna") {
+        return argomenti.length > 1 ? inforna(argomenti.slice(1).join(" ")) : "uso: sudo inforna PRIMO-SECONDO";
+      }
       suona("no");
       return (
         "[sudo] password di elfo-stagista: ********\n" +

@@ -54,10 +54,26 @@ export default function UovaDiPasqua() {
     }
 
     // funzione richiamabile dalla console del browser
-    const finestra = window as unknown as { babbo?: () => string };
+    const finestra = window as unknown as { babbo?: () => string; forno?: () => string };
     finestra.babbo = () => {
       scopri("console");
-      return "Ho ho ho! Medaglia «Ispettore» assegnata. Altri indizi: digita sudo sul calendario, e dai un'occhiata a /robots.txt";
+      return (
+        "Ho ho ho! Medaglia «Ispettore» assegnata. Altri indizi: digita sudo sul calendario, e dai un'occhiata a /robots.txt\n" +
+        "P.S. Cerchi il secondo ingrediente della torta? Chiedilo a forno()."
+      );
+    };
+    finestra.forno = () => {
+      fetch("/api/forno?ingrediente=2", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d: { esadecimale: string; nota: string }) =>
+          console.log(
+            `%c🥧 Ingrediente n. 2 (cifrato):%c ${d.esadecimale}\n   ${d.nota}`,
+            "color:#f4c95d;font-weight:bold",
+            "color:inherit;font-family:monospace",
+          ),
+        )
+        .catch(() => console.log("Il forno non risponde: riprova tra poco."));
+      return "Il forno sta scaldando l'ingrediente… guarda qui sotto.";
     };
 
     // nomi delle foto dei prof: digitandone uno, quel prof sbuca con una frase
@@ -77,6 +93,7 @@ export default function UovaDiPasqua() {
       const dove = e.target;
       if (dove instanceof Element && dove.closest("input, textarea, select, [contenteditable]")) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.documentElement.dataset.gioco) return; // durante «Torta in faccia» i tasti servono al gioco
 
       // codice Konami
       const atteso = KONAMI[konami];
@@ -183,6 +200,7 @@ export default function UovaDiPasqua() {
       if (grinchFinoA) clearTimeout(grinchFinoA);
       delete document.documentElement.dataset.grinch;
       delete finestra.babbo;
+      delete finestra.forno;
     };
   }, []);
 

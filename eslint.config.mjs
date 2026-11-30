@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Sorgenti di prototipi (es. il gioco del 25 dicembre): non fanno parte del sito.
+    "docs/**",
   ]),
 ]);
 

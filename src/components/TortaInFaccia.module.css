@@ -1,0 +1,170 @@
+/* Casella 25 — «Torta in faccia» a tutto schermo. */
+
+.finestra {
+  width: min(100vw - 24px, 1100px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 14px 16px 16px;
+  border: 2px solid #f4c95d;
+  border-radius: 18px;
+  color: #eef1ff;
+  background: #060a1c;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  overflow: auto;
+}
+
+.finestra::backdrop {
+  background: rgba(3, 6, 18, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.testata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.testata h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #f4c95d;
+}
+
+.azioni {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.azioni button {
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid #26325f;
+  border-radius: 8px;
+  color: #eef1ff;
+  background: #151e42;
+}
+
+.azioni button:hover,
+.azioni button:focus-visible {
+  border-color: #f4c95d;
+}
+
+.azioni .chiudi {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #b3202c;
+  border-color: #f4c95d;
+}
+
+.palco {
+  position: relative;
+}
+
+.schermo {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 190px);
+  aspect-ratio: 480 / 300;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #000;
+  border: 2px solid #26325f;
+  border-radius: 8px;
+  cursor: crosshair;
+  outline: none;
+}
+
+.schermo:focus-visible {
+  border-color: #f4c95d;
+}
+
+.attesa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #9aa6d6;
+}
+
+.istruzioni {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #9aa6d6;
+}
+
+.comandi {
+  display: none;
+}
+
+/* Su telefono: croce direzionale e pulsante «Lancia» al posto della tastiera. */
+@media (pointer: coarse) {
+  .comandi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .croce {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(2, 52px);
+    gap: 6px;
+  }
+
+  .croce button:nth-child(1) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .croce button:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .croce button:nth-child(3) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .croce button:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .comandi button {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    font: inherit;
+    font-size: 1.2rem;
+    color: #eef1ff;
+    background: #151e42;
+    border: 1px solid #26325f;
+    border-radius: 10px;
+  }
+
+  .comandi .lancia {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    font-weight: 700;
+    background: #e0473c;
+    border-color: #f4c95d;
+  }
+
+  .istruzioni {
+    display: none;
+  }
+}

@@ -8,3 +8,6 @@ Disallow: /api/
 #
 # Codice per l'album dei segreti: ROBOT-GENTILE
 # (sul calendario digita "sudo", poi: riscatta ROBOT-GENTILE)
+#
+# P.S. Il forno della casella 25 non si accende prima di Natale.
+# Chi conosce la ricetta, però… (gli elfi tengono le ricette in file che non si vedono)

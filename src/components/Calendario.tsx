@@ -1,17 +1,20 @@
 "use client";
 
 import { motion } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { StatoCalendario } from "@/lib/calendario";
 import { casuale } from "@/lib/casuale";
 import {
+  ascolta,
   avvisa,
   emetti,
   impostaMovimento,
   movimentoRidotto,
   scriviMemoria,
+  soloTocco,
   suona,
   useMemoria,
   useMovimentoRidotto,
@@ -26,6 +29,16 @@ import ContoAllaRovescia from "./ContoAllaRovescia";
 import FinestraAttivita from "./FinestraAttivita";
 
 const GIORNO_MS = 24 * 60 * 60 * 1000;
+
+/** Il gioco della casella 25 si scarica solo quando serve. */
+const TortaInFaccia = dynamic(() => import("./TortaInFaccia"), { ssr: false });
+
+/** Cosa dice il forno chiuso, un tocco dopo l'altro: indizi sempre più precisi. */
+const FORNO_CHIUSO = [
+  "Il forno della casella 25 si accende il 25 dicembre. A meno che tu non conosca la ricetta…",
+  "Per accenderlo in anticipo servono due ingredienti. Gli elfi li hanno nascosti dove lavorano gli informatici.",
+  "Psst: gli elfi scrivono le ricette in file di testo. E i file di testo si leggono in un terminale.",
+];
 
 const SCUSE = [
   "Pazienza: anche le renne aspettano il loro turno.",
@@ -60,6 +73,8 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
   const [origine, setOrigine] = useState<{ dx: number; dy: number } | null>(null);
   const festeggiato = useRef(false);
   const [scossa, setScossa] = useState<{ giorno: number; n: number } | null>(null);
+  const [torta, setTorta] = useState(false);
+  const tocchiForno = useRef(0);
 
   /** Ora del server + cronometro monotòno del browser: l'orologio di sistema non viene mai usato. */
   const orologio = useRef<{ server: number; perf: number } | null>(null);
@@ -215,6 +230,30 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
       }, 500);
     }
     window.setTimeout(() => setSelezionata(giorno), 720);
+  };
+
+  // ricetta giusta nel terminale: il server ha acceso il forno, si ricarica lo stato
+  useEffect(
+    () =>
+      ascolta("forno", () => {
+        void carica();
+        cannoni();
+      }),
+    [carica],
+  );
+
+  const apriForno = (bottone: HTMLElement) => {
+    if (!stato) return;
+    if (stato.forno) {
+      suona("apri");
+      scoppio(bottone);
+      window.setTimeout(() => setTorta(true), movimentoRidotto() ? 0 : 500);
+      return;
+    }
+    suona("no");
+    setScossa({ giorno: 25, n: tocchiForno.current });
+    const frase = FORNO_CHIUSO[tocchiForno.current++ % FORNO_CHIUSO.length];
+    avvisa(soloTocco() ? `${frase} (Da telefono però non ci arrivi: serve un computer.)` : frase, "🥧");
   };
 
   const vaiAOggi = () => {
@@ -393,6 +432,39 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
             );
           })}
         </motion.ol>
+
+        {stato && (
+          <button
+            type="button"
+            className={stili.forno}
+            data-aperto={stato.forno || undefined}
+            data-scossa={scossa?.giorno === 25 ? scossa.n % 2 : undefined}
+            aria-label={
+              stato.forno
+                ? "Casella 25, Torta in faccia: gioca"
+                : "Casella 25: chiusa fino al 25 dicembre"
+            }
+            onClick={(e) => apriForno(e.currentTarget)}
+          >
+            <span className={stili.fornoNumero} aria-hidden="true">25</span>
+            <span className={stili.fornoTesto}>
+              {stato.forno ? (
+                <>
+                  <b>Torta in faccia</b>
+                  <small>Il forno è acceso: entra e lancia!</small>
+                </>
+              ) : (
+                <>
+                  <b>Il forno di Natale</b>
+                  <small>Si accende il 25 dicembre… o prima, per chi conosce la ricetta.</small>
+                </>
+              )}
+            </span>
+            <span className={stili.fornoIcona} aria-hidden="true">
+              {stato.forno ? "🥧" : "🔒"}
+            </span>
+          </button>
+        )}
       </div>
 
       <footer className={stili.piede}>
@@ -416,6 +488,8 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
           </button>
         </p>
       </footer>
+
+      {torta && <TortaInFaccia onChiudi={() => setTorta(false)} />}
 
       {selezionata !== null && stato && (
         <FinestraAttivita
