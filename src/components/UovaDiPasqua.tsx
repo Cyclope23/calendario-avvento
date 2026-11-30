@@ -47,7 +47,8 @@ export default function UovaDiPasqua() {
           "  Le caselle le apre il SERVER, non il tuo orologio:\n" +
           "  cambiare la data del PC o modificare la pagina non serve.\n" +
           "  Però qui ci sono parecchi segreti da collezionare.\n" +
-          "  Per cominciare, scrivi qui sotto:  babbo()\n",
+          "  Per cominciare, scrivi qui sotto:  babbo()\n" +
+          "  (Senti anche tu profumo di torta? Il forno della casella 25 ha una ricetta segreta…)\n",
         "color:#36a873;font-family:monospace;font-size:13px;line-height:1.1",
         "color:#f4c95d;font-family:monospace;font-size:13px",
       );

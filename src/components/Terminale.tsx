@@ -82,6 +82,8 @@ function esegui(riga: string): Esito | null | typeof USCITA {
         "  riscatta <codice>  riscatta un codice segreto trovato in giro",
         "  segreti            apre l'album dei segreti",
         "  caccia             come comincia la caccia al tesoro",
+        "  forno              com'è messo il forno della casella 25",
+        "  xxd -r -p <hex>    trasforma byte esadecimali in testo",
         "  base64 -d <testo>  decodifica un testo in base64",
         "  git log | top | traceroute polo-nord | ssh babbo@polo-nord",
         "  neve | slitta | stella | jingle | prof | matrix | sl",
@@ -158,6 +160,21 @@ function esegui(riga: string): Esito | null | typeof USCITA {
     case "album":
       emetti("album");
       return `Hai trovato ${segretiTrovati().length} segreti su ${SEGRETI.length}. Apro l'album…`;
+    case "forno":
+      return fetch("/api/forno", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d: { aperto: boolean }) =>
+          d.aperto
+            ? "Forno acceso 🔥: la casella 25 è aperta. Buon divertimento (e buona mira)."
+            : "Forno spento 🔒. Si accende da solo il 25 dicembre.\nChi ha fretta trova la ricetta qui dentro: un file con un nome che sa di torta.",
+        )
+        .catch(() => "forno: server non raggiungibile");
+    case "xxd": {
+      const hex = argomenti.filter((a) => !a.startsWith("-")).join("").replace(/^0x/i, "");
+      if (!argomenti.includes("-r") || !hex) return "uso: xxd -r -p <byte esadecimali>   (es. xxd -r -p 63 69 61 6f)";
+      if (!/^([0-9a-f]{2})+$/i.test(hex)) return "xxd: servono coppie di cifre esadecimali (0-9, a-f)";
+      return new TextDecoder().decode(Uint8Array.from(hex.match(/../g)!, (b) => parseInt(b, 16)));
+    }
     case "caccia":
       return (
         "Caccia al tesoro in 5 tappe.\n" +

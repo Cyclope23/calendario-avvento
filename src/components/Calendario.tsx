@@ -33,11 +33,18 @@ const GIORNO_MS = 24 * 60 * 60 * 1000;
 /** Il gioco della casella 25 si scarica solo quando serve. */
 const TortaInFaccia = dynamic(() => import("./TortaInFaccia"), { ssr: false });
 
-/** Cosa dice il forno chiuso, un tocco dopo l'altro: indizi sempre più precisi. */
-const FORNO_CHIUSO = [
-  "Il forno della casella 25 si accende il 25 dicembre. A meno che tu non conosca la ricetta…",
-  "Per accenderlo in anticipo servono due ingredienti. Gli elfi li hanno nascosti dove lavorano gli informatici.",
-  "Psst: gli elfi scrivono le ricette in file di testo. E i file di testo si leggono in un terminale.",
+/**
+ * Cosa dice il forno chiuso, un tocco dopo l'altro: indizi sempre più precisi.
+ * `dal` è il giorno di dicembre (secondo il server) da cui l'indizio è disponibile:
+ * all'inizio ci arrivano solo i più bravi, avvicinandosi a Natale diventa più facile.
+ */
+const FORNO_CHIUSO: { dal: number; testo: string }[] = [
+  { dal: 0, testo: "Il forno della casella 25 si accende il 25 dicembre. A meno che tu non conosca la ricetta…" },
+  { dal: 0, testo: "Per accenderlo in anticipo servono due ingredienti. Gli elfi li hanno nascosti dove lavorano gli informatici." },
+  { dal: 0, testo: "Psst: gli elfi scrivono le ricette in file di testo. E i file di testo si leggono in un terminale." },
+  { dal: 8, testo: "Il terminale degli elfi si apre con quattro lettere che su Linux danno i superpoteri. Scrivile sulla pagina." },
+  { dal: 14, testo: "Nel terminale degli elfi c'è un file con la ricetta. Un consiglio: non fidarti di un ls qualunque." },
+  { dal: 18, testo: "Ultima infornata di indizi: digita sudo, poi cat ricetta.txt. Il resto tocca a te, chef." },
 ];
 
 const SCUSE = [
@@ -252,7 +259,9 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
     }
     suona("no");
     setScossa({ giorno: 25, n: tocchiForno.current });
-    const frase = FORNO_CHIUSO[tocchiForno.current++ % FORNO_CHIUSO.length];
+    const giorno = stato.oggi ?? (stato.iniziato ? 24 : 0);
+    const disponibili = FORNO_CHIUSO.filter((f) => giorno >= f.dal);
+    const frase = disponibili[tocchiForno.current++ % disponibili.length].testo;
     avvisa(soloTocco() ? `${frase} (Da telefono però non ci arrivi: serve un computer.)` : frase, "🥧");
   };
 

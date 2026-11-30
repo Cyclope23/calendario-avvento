@@ -63,7 +63,12 @@ export async function POST(request: Request) {
   if (!ricettaGiusta(tentativo)) {
     registraErroreAccesso(ip);
     return json(
-      { ok: false, messaggio: "La torta è uscita bruciata. Servono due ingredienti, nell'ordine giusto: PRIMO-SECONDO." },
+      {
+        ok: false,
+        messaggio:
+          "La torta è uscita bruciata. Servono due ingredienti, nell'ordine giusto: PRIMO-SECONDO. " +
+          "Se uno dei due sembra una fila di numeri e lettere, è esadecimale: qui c'è xxd che lo traduce.",
+      },
       422,
     );
   }
