@@ -404,7 +404,13 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
           questo calendario
         </p>
         <p className={stili.sussurro}>
-          Psst… questo calendario nasconde qualche sorpresa. Chi studia informatica sa dove cercare.{" "}
+          <span className={stili.soloComputer}>
+            Psst… questo calendario nasconde qualche sorpresa. Chi studia informatica sa dove cercare.
+          </span>
+          <span className={stili.soloTelefono}>
+            Psst… molte sorprese si nascondono sotto i tasti di una tastiera vera. Riprova da un computer{" "}
+            <span aria-hidden="true">💻</span>
+          </span>{" "}
           <button type="button" onClick={() => emetti("stella")} aria-label="Lancia una stella cadente">
             ✦
           </button>

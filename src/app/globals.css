@@ -834,6 +834,19 @@ button {
   margin: 4px 0 16px;
 }
 
+.album-consiglio {
+  margin: -4px 0 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  color: #5b4636;
+  background: rgba(90, 50, 10, 0.08);
+}
+
+.album-tastiera {
+  font-weight: normal;
+}
+
 .album-medaglie {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));

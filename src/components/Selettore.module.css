@@ -557,3 +557,16 @@
     margin: 0;
   }
 }
+
+/* Indizio solo per chi usa il telefono: da computer i segreti sono molti di più. */
+.soloTelefono {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .piede .soloTelefono {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--oro);
+  }
+}

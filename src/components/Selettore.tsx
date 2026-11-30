@@ -187,6 +187,10 @@ export default function Selettore() {
 
       <footer className={stili.piede}>
         <p>Le caselle si aprono a mezzanotte, una al giorno. L&rsquo;orologio che conta è quello del Polo Nord.</p>
+        <p className={stili.soloTelefono}>
+          <span aria-hidden="true">🧝</span> Gli elfi più bravi aprono il calendario da un computer: certe sorprese
+          lì si vedono meglio.
+        </p>
         <p className={stili.firma}>
           <span aria-hidden="true">🎄</span> Tanti auguri dal {AUTORI.join(" e dal ")}, che hanno ideato e sviluppato
           questo calendario

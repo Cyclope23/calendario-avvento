@@ -110,6 +110,29 @@ export function useMovimentoRidotto(): boolean {
   return useSyncExternalStore(sottoscriviMovimento, movimentoRidotto, () => false);
 }
 
+/* ------------------------------ dispositivo ------------------------------ */
+
+/**
+ * Schermo a sfioramento senza mouse (telefono, tablet): niente tastiera fisica a portata di mano,
+ * quindi molti segreti (parole magiche, terminale, strumenti per sviluppatori) restano fuori portata.
+ * Stessa condizione della regola CSS `@media (hover: none) and (pointer: coarse)`.
+ */
+const SOLO_TOCCO = "(hover: none) and (pointer: coarse)";
+
+export function soloTocco(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(SOLO_TOCCO).matches;
+}
+
+function sottoscriviTocco(fn: () => void): () => void {
+  const mq = window.matchMedia(SOLO_TOCCO);
+  mq.addEventListener("change", fn);
+  return () => mq.removeEventListener("change", fn);
+}
+
+export function useSoloTocco(): boolean {
+  return useSyncExternalStore(sottoscriviTocco, soloTocco, () => false);
+}
+
 /* --------------------------------- suoni --------------------------------- */
 
 let contesto: AudioContext | null = null;

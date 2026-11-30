@@ -829,3 +829,18 @@
     font-size: clamp(1.8rem, 16vh, 3.4rem);
   }
 }
+
+/* Indizio solo per chi usa il telefono: da computer i segreti sono molti di più. */
+.soloTelefono {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .soloComputer {
+    display: none;
+  }
+
+  .soloTelefono {
+    display: inline;
+  }
+}

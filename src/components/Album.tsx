@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ascolta } from "@/lib/cliente";
-import { riscatta, scopri, SEGRETI, useSegretiTrovati } from "@/lib/segreti";
+import { ascolta, useSoloTocco } from "@/lib/cliente";
+import { riscatta, scopri, SEGRETI, SEGRETI_DA_TELEFONO, useSegretiTrovati } from "@/lib/segreti";
 
 type ConPermesso = typeof DeviceMotionEvent & { requestPermission?: () => Promise<"granted" | "denied"> };
 
@@ -12,6 +12,7 @@ type ConPermesso = typeof DeviceMotionEvent & { requestPermission?: () => Promis
  */
 export default function Album() {
   const trovati = useSegretiTrovati();
+  const tocco = useSoloTocco();
   const [aperto, setAperto] = useState(false);
   const [codice, setCodice] = useState("");
   const [esito, setEsito] = useState<string | null>(null);
@@ -84,6 +85,12 @@ export default function Album() {
                 </>
               )}
             </p>
+            {tocco && !tutti && (
+              <p className="album-consiglio">
+                <span aria-hidden="true">💻</span> Da telefono ne puoi trovare al massimo <b>{SEGRETI_DA_TELEFONO}</b>. Per
+                quelli segnati con ⌨️ serve un computer con una tastiera vera.
+              </p>
+            )}
 
             <ul className="album-medaglie">
               {SEGRETI.map((s) => {
@@ -91,7 +98,14 @@ export default function Album() {
                 return (
                   <li key={s.id} data-trovato={trovato || undefined}>
                     <span aria-hidden="true">{trovato ? s.icona : "❔"}</span>
-                    <b>{trovato ? s.nome : "???"}</b>
+                    <b>
+                      {trovato ? s.nome : "???"}
+                      {tocco && s.tastiera && !trovato && (
+                        <span className="album-tastiera" title="Serve una tastiera" aria-label="(serve una tastiera)">
+                          {" "}⌨️
+                        </span>
+                      )}
+                    </b>
                     <small>{s.indizio}</small>
                   </li>
                 );
