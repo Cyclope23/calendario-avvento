@@ -660,3 +660,37 @@
   font-size: 0.74rem;
   color: var(--verde);
 }
+
+/* Hall of Fame: iscrizioni da approvare */
+.fama {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.fama li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.fama small {
+  opacity: 0.7;
+}
+
+.famaAzioni {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.famaAzioni button {
+  min-height: 36px;
+  padding: 4px 14px;
+}

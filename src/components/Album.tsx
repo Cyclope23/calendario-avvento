@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ascolta, useSoloTocco } from "@/lib/cliente";
+import Link from "next/link";
+import { ascolta, scriviMemoria, useMemoria, useSoloTocco } from "@/lib/cliente";
+import { CLASSI, INFO_CLASSI } from "@/lib/config";
 import { riscatta, scopri, SEGRETI, SEGRETI_DA_TELEFONO, useSegretiTrovati } from "@/lib/segreti";
 
 type ConPermesso = typeof DeviceMotionEvent & { requestPermission?: () => Promise<"granted" | "denied"> };
@@ -82,6 +84,7 @@ export default function Album() {
               ) : (
                 <>
                   Hai trovato <b>{trovati.length}</b> segreti su {SEGRETI.length}. Gli indizi sono vaghi apposta.
+                  Completa l&rsquo;album per entrare nella <Link href="/hall-of-fame">Hall of Fame</Link> 🏆
                 </>
               )}
             </p>
@@ -130,6 +133,8 @@ export default function Album() {
               {esito && <p role="status">{esito}</p>}
             </form>
 
+            {tutti && <IscrizioneFama medaglie={trovati} />}
+
             {chiedeSensore && !trovati.includes("scuoti") && (
               <p className="album-sensore">
                 <button type="button" onClick={attivaSensore}>
@@ -142,6 +147,88 @@ export default function Album() {
         </dialog>
       )}
     </>
+  );
+}
+
+const CHIAVE_FAMA = "avvento:fama";
+
+/** Album completo: lo studente lascia nome, iniziale e classe. Il server controlla le prove e i docenti approvano. */
+function IscrizioneFama({ medaglie }: { medaglie: string[] }) {
+  const inviata = useMemoria(CHIAVE_FAMA);
+  const [nome, setNome] = useState("");
+  const [iniziale, setIniziale] = useState("");
+  const [classe, setClasse] = useState("");
+  const [esito, setEsito] = useState<{ ok: boolean; testo: string } | null>(null);
+  const [attesa, setAttesa] = useState(false);
+
+  const invia = async (e: FormEvent) => {
+    e.preventDefault();
+    setAttesa(true);
+    setEsito(null);
+    try {
+      const r = await fetch("/api/fama", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, iniziale, classe, medaglie }),
+      });
+      const dati = (await r.json()) as { ok?: boolean; messaggio?: string; firma?: string };
+      setEsito({ ok: !!dati.ok, testo: dati.messaggio ?? "Qualcosa è andato storto: riprova." });
+      if (dati.ok) scriviMemoria(CHIAVE_FAMA, dati.firma ?? nome);
+    } catch {
+      setEsito({ ok: false, testo: "Server non raggiungibile: riprova tra poco." });
+    } finally {
+      setAttesa(false);
+    }
+  };
+
+  return (
+    <section className="album-fama" aria-labelledby="titolo-fama">
+      <h3 id="titolo-fama">
+        <span aria-hidden="true">🏆</span> Entra nella Hall of Fame
+      </h3>
+      {inviata && !esito ? (
+        <p>
+          Iscrizione inviata come <b>{inviata}</b>: il nome compare appena un docente lo approva.{" "}
+          <Link href="/hall-of-fame">Guarda la Hall of Fame</Link>
+        </p>
+      ) : (
+        <>
+          <p>
+            Hai trovato tutto: lascia il tuo nome. Solo il nome di battesimo e l&rsquo;iniziale del cognome; compare dopo
+            l&rsquo;approvazione di un docente.
+          </p>
+          <form onSubmit={invia}>
+            <label>
+              Nome
+              <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={20} required autoComplete="given-name" placeholder="Giulia" />
+            </label>
+            <label>
+              Iniziale del cognome
+              <input value={iniziale} onChange={(e) => setIniziale(e.target.value.slice(0, 1))} maxLength={1} required placeholder="R" />
+            </label>
+            <label>
+              Classe
+              <select value={classe} onChange={(e) => setClasse(e.target.value)} required>
+                <option value="">—</option>
+                {CLASSI.map((c) => (
+                  <option key={c} value={c}>
+                    {INFO_CLASSI[c].ordinale}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" disabled={attesa}>
+              {attesa ? "Invio…" : "Iscrivimi"}
+            </button>
+          </form>
+        </>
+      )}
+      {esito && (
+        <p role="status" data-ok={esito.ok || undefined}>
+          {esito.testo} {esito.ok && <Link href="/hall-of-fame">Guarda la Hall of Fame</Link>}
+        </p>
+      )}
+    </section>
   );
 }
 

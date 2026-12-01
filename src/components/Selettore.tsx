@@ -195,6 +195,11 @@ export default function Selettore() {
           <span aria-hidden="true">🎄</span> Tanti auguri dal {AUTORI.join(" e dal ")}, che hanno ideato e sviluppato
           questo calendario
         </p>
+        <p>
+          <Link href="/hall-of-fame">
+            <span aria-hidden="true">🏆</span> Hall of Fame
+          </Link>
+        </p>
         <Link href="/admin">Area docenti</Link>
       </footer>
     </main>

@@ -262,6 +262,7 @@ function Pannello({ onUscita }: { onUscita: () => void }) {
       {dati && <Copertura dati={dati} onCella={setCella} />}
       {dati && <Anteprima />}
       <FotoDocenti scrivibile={dati?.scrivibile ?? true} />
+      <ModeraFama />
 
       <section className={stili.scheda}>
         <h2>Copie e pulizia</h2>
@@ -879,6 +880,88 @@ function FotoDocenti({ scrivibile }: { scrivibile: boolean }) {
         />
         {attesa ? "Carico…" : "＋ Aggiungi foto"}
       </label>
+    </section>
+  );
+}
+
+/* ============================== hall of fame ============================== */
+
+interface VoceFama {
+  id: string;
+  nome: string;
+  iniziale: string;
+  classe: string;
+  quando: number;
+  stato: "attesa" | "approvata";
+}
+
+function ModeraFama() {
+  const [voci, setVoci] = useState<VoceFama[] | null>(null);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    void chiama<{ voci?: VoceFama[] }>("/api/admin/fama").then((r) => vivo && setVoci(r.dati?.voci ?? []));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  const cambia = async (voce: VoceFama, metodo: "PATCH" | "DELETE") => {
+    if (metodo === "DELETE" && !window.confirm(`Togliere «${voce.nome} ${voce.iniziale}.» dalla Hall of Fame?`)) return;
+    setErrore(null);
+    const r = await chiama<{ voci?: VoceFama[]; messaggio?: string }>("/api/admin/fama", invioJson(metodo, { id: voce.id }));
+    if (r.ok && r.dati?.voci) setVoci(r.dati.voci);
+    else setErrore(r.dati?.messaggio ?? "Modifica non riuscita.");
+  };
+
+  const inAttesa = voci?.filter((v) => v.stato === "attesa") ?? [];
+  const approvate = voci?.filter((v) => v.stato === "approvata") ?? [];
+
+  const riga = (v: VoceFama) => (
+    <li key={v.id}>
+      <b>
+        {v.nome} {v.iniziale}.
+      </b>{" "}
+      <span>{v.classe}ª</span> <small>{dataOra.format(new Date(v.quando))}</small>
+      <span className={stili.famaAzioni}>
+        {v.stato === "attesa" && (
+          <button type="button" className={stili.primario} onClick={() => void cambia(v, "PATCH")}>
+            ✓ Approva
+          </button>
+        )}
+        <button type="button" className={stili.pericolo} onClick={() => void cambia(v, "DELETE")}>
+          {v.stato === "attesa" ? "✕ Rifiuta" : "✕ Togli"}
+        </button>
+      </span>
+    </li>
+  );
+
+  return (
+    <section className={stili.scheda}>
+      <h2>Hall of Fame</h2>
+      <p className={stili.nota}>
+        Chi completa l&rsquo;album dei segreti (con le prove verificate dal server: forno acceso con la ricetta e codice
+        del tesoro riscattato) può lasciare nome, iniziale del cognome e classe. Il nome compare su{" "}
+        <a href="/hall-of-fame" target="_blank">
+          /hall-of-fame
+        </a>{" "}
+        solo dopo la vostra approvazione.
+      </p>
+      {errore && (
+        <p className={stili.errore} role="alert">
+          {errore}
+        </p>
+      )}
+      {voci === null && <p className={stili.nota}>Carico…</p>}
+      {voci && (
+        <>
+          <h3>In attesa ({inAttesa.length})</h3>
+          {inAttesa.length ? <ul className={stili.fama}>{inAttesa.map(riga)}</ul> : <p className={stili.nota}>Nessuna iscrizione da approvare.</p>}
+          <h3>Approvati ({approvate.length})</h3>
+          {approvate.length ? <ul className={stili.fama}>{approvate.map(riga)}</ul> : <p className={stili.nota}>Ancora nessuno.</p>}
+        </>
+      )}
     </section>
   );
 }

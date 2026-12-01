@@ -27,6 +27,7 @@ import stili from "./Calendario.module.css";
 import Casella from "./Casella";
 import ContoAllaRovescia from "./ContoAllaRovescia";
 import FinestraAttivita from "./FinestraAttivita";
+import InvitoFama from "./InvitoFama";
 
 const GIORNO_MS = 24 * 60 * 60 * 1000;
 
@@ -476,6 +477,8 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
         )}
       </div>
 
+      <InvitoFama />
+
       <footer className={stili.piede}>
         <p>
           Le attività si consegnano su <b>Teams</b>, nel compito del giorno.
@@ -483,6 +486,11 @@ export default function Calendario({ classe, disciplina }: { classe: string; dis
         <p className={stili.firma}>
           <span aria-hidden="true">🎄</span> Tanti auguri dal {AUTORI.join(" e dal ")}, che hanno ideato e sviluppato
           questo calendario
+        </p>
+        <p>
+          <Link href="/hall-of-fame" className={stili.fama}>
+            <span aria-hidden="true">🏆</span> Hall of Fame
+          </Link>
         </p>
         <p className={stili.sussurro}>
           <span className={stili.soloComputer}>

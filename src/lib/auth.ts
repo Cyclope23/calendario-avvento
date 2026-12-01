@@ -80,15 +80,19 @@ export function indirizzoCliente(request: Request): string {
   return inoltrato?.split(",")[0].trim() || request.headers.get("x-real-ip") || "locale";
 }
 
-/** Secondi di attesa residui se l'indirizzo è bloccato, altrimenti 0. */
-export function bloccoAccesso(ip: string, adesso = Date.now()): number {
+/**
+ * Secondi di attesa residui se l'indirizzo è bloccato, altrimenti 0.
+ * `massimo`: errori ammessi nella finestra di 10 minuti (8 per la console docenti; di più dove
+ * un'intera classe esce in rete con lo stesso indirizzo, come per il forno della casella 25).
+ */
+export function bloccoAccesso(ip: string, adesso = Date.now(), massimo = MAX_TENTATIVI): number {
   const t = tentativi.get(ip);
   if (!t) return 0;
   if (t.scade <= adesso) {
     tentativi.delete(ip);
     return 0;
   }
-  return t.errori >= MAX_TENTATIVI ? Math.ceil((t.scade - adesso) / 1000) : 0;
+  return t.errori >= massimo ? Math.ceil((t.scade - adesso) / 1000) : 0;
 }
 
 export function registraErroreAccesso(ip: string, adesso = Date.now()): void {

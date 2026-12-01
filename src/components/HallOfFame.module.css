@@ -1,0 +1,108 @@
+.pagina {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 6vh 16px 32vh;
+  text-align: center;
+  color: var(--ghiaccio);
+}
+
+.coppa {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.pagina h1 {
+  margin: 0;
+  font-family: var(--font-titolo);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  color: var(--oro);
+}
+
+.sottotitolo {
+  margin: 0;
+  max-width: 48ch;
+}
+
+.elenco {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.elenco li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  grid-template-areas:
+    "posto nome classe"
+    "posto data classe";
+  align-items: center;
+  column-gap: 12px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--inchiostro);
+  background: linear-gradient(180deg, #fff6d6, #f7dd96);
+  border: 2px solid var(--oro-scuro);
+  box-shadow: var(--ombra-morbida);
+}
+
+.posto {
+  grid-area: posto;
+  font-family: var(--font-numeri);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--rosso-scuro);
+}
+
+.elenco b {
+  grid-area: nome;
+  font-size: 1.15rem;
+}
+
+.elenco small {
+  grid-area: data;
+  font-size: 0.8rem;
+  color: #5b4636;
+}
+
+.classe {
+  grid-area: classe;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--verde);
+}
+
+.vuota {
+  margin: 14px 0 0;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(8, 16, 42, 0.72);
+}
+
+.nota {
+  margin: 18px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.torna {
+  margin-top: 6px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 2px solid var(--oro);
+  background: var(--rosso);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}

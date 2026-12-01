@@ -26,6 +26,9 @@ o chiamare le API a mano non serve a nulla.
 - **Album dei segreti** — il calendario nasconde 19 sorprese: parole magiche, un terminale, una caccia al
   tesoro in 5 tappe che fa usare sorgente, intestazioni HTTP, base64 e richieste POST. Ogni segreto trovato
   vale una medaglia (l'album resta sul dispositivo dello studente). Qui non diciamo dove sono. 😉
+- **Hall of Fame** — chi completa l'album lascia nome, iniziale e classe (`/hall-of-fame`). Il server
+  controlla le due prove non falsificabili (forno acceso con la ricetta e codice del tesoro riscattato) e il
+  nome compare solo dopo l'approvazione dei docenti dalla console.
 - **Casella 25: «Torta in faccia»** — un mini sparatutto in prima persona in cui si lanciano torte ai prof
   (con le loro foto). Si apre per tutti il 25 dicembre; prima, solo per chi ricompone una ricetta segreta
   nascosta tra gli easter egg. Anche questo lo decide il server.

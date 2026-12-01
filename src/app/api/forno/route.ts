@@ -46,7 +46,8 @@ export async function POST(request: Request) {
     return json({ ok: false, messaggio: "Richiesta rifiutata." }, 403);
   }
   const ip = `forno:${indirizzoCliente(request)}`;
-  const attesa = bloccoAccesso(ip);
+  // 30 ricette sbagliate ogni 10 minuti per indirizzo: a scuola tutta la classe esce con lo stesso IP
+  const attesa = bloccoAccesso(ip, Date.now(), 30);
   if (attesa > 0) {
     return json({ ok: false, messaggio: `Il forno si sta raffreddando: riprova tra ${Math.ceil(attesa / 60)} minuti.` }, 429);
   }
