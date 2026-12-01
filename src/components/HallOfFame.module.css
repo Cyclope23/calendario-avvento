@@ -106,3 +106,9 @@
   font-weight: 800;
   text-decoration: none;
 }
+
+.classe[data-docente] {
+  color: var(--inchiostro);
+  background: linear-gradient(180deg, #fff2bf, var(--oro));
+  border: 2px solid var(--oro-scuro);
+}

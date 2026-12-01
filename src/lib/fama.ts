@@ -17,6 +17,8 @@ import { creaTokenFino, verificaToken } from "./sessione";
  */
 
 export const COOKIE_CACCIA = "avvento_caccia";
+/** «Classe» dei prof che completano l'album: si firmano «Prof. Cognome», senza iniziale. */
+export const DOCENTE = "docente";
 export const MAX_VOCI = 400;
 
 export type StatoVoce = "attesa" | "approvata";
@@ -56,6 +58,10 @@ export function validaIscrizione(dati: unknown): EsitoIscrizione {
   const iniziale = typeof d.iniziale === "string" ? d.iniziale.trim().replace(/\.$/, "") : "";
   const classe = typeof d.classe === "string" ? d.classe.trim() : "";
 
+  if (classe === DOCENTE) {
+    if (!NOME.test(nome)) return { ok: false, messaggio: "Scrivi il tuo cognome: lettere, da 2 a 20 caratteri." };
+    return { ok: true, nome: maiuscolaIniziale(nome), iniziale: "", classe: DOCENTE };
+  }
   if (!NOME.test(nome)) {
     return { ok: false, messaggio: "Scrivi solo il nome di battesimo: lettere, da 2 a 20 caratteri." };
   }
@@ -73,6 +79,11 @@ export function albumCompleto(medaglie: unknown): boolean {
   if (!Array.isArray(medaglie)) return false;
   const trovate = new Set(medaglie.filter((m): m is string => typeof m === "string"));
   return ID_OBBLIGATORI.every((id) => trovate.has(id));
+}
+
+/** Come si legge una voce: «Giulia R.» per gli studenti, «Prof. Palma» per i docenti. */
+export function firma(v: Pick<VoceFama, "nome" | "iniziale" | "classe">): string {
+  return v.classe === DOCENTE ? `Prof. ${v.nome}` : `${v.nome} ${v.iniziale}.`;
 }
 
 /** Stessa persona già iscritta (nome, iniziale e classe uguali). */

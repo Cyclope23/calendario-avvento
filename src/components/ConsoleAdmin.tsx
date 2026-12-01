@@ -908,7 +908,8 @@ function ModeraFama() {
   }, []);
 
   const cambia = async (voce: VoceFama, metodo: "PATCH" | "DELETE") => {
-    if (metodo === "DELETE" && !window.confirm(`Togliere «${voce.nome} ${voce.iniziale}.» dalla Hall of Fame?`)) return;
+    const chi = voce.classe === "docente" ? `Prof. ${voce.nome}` : `${voce.nome} ${voce.iniziale}.`;
+    if (metodo === "DELETE" && !window.confirm(`Togliere «${chi}» dalla Hall of Fame?`)) return;
     setErrore(null);
     const r = await chiama<{ voci?: VoceFama[]; messaggio?: string }>("/api/admin/fama", invioJson(metodo, { id: voce.id }));
     if (r.ok && r.dati?.voci) setVoci(r.dati.voci);
@@ -920,10 +921,8 @@ function ModeraFama() {
 
   const riga = (v: VoceFama) => (
     <li key={v.id}>
-      <b>
-        {v.nome} {v.iniziale}.
-      </b>{" "}
-      <span>{v.classe}ª</span> <small>{dataOra.format(new Date(v.quando))}</small>
+      <b>{v.classe === "docente" ? `Prof. ${v.nome}` : `${v.nome} ${v.iniziale}.`}</b>{" "}
+      <span>{v.classe === "docente" ? "docente" : `${v.classe}ª`}</span> <small>{dataOra.format(new Date(v.quando))}</small>
       <span className={stili.famaAzioni}>
         {v.stato === "attesa" && (
           <button type="button" className={stili.primario} onClick={() => void cambia(v, "PATCH")}>

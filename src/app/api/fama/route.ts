@@ -6,6 +6,8 @@ import {
   albumCompleto,
   cacciaVerificata,
   COOKIE_CACCIA,
+  DOCENTE,
+  firma,
   giaIscritto,
   MAX_VOCI,
   modificaFama,
@@ -90,17 +92,17 @@ export async function POST(request: Request) {
     });
     registraErroreAccesso(ip); // conta le iscrizioni per rete (al massimo qualcuna ogni 10 minuti)
 
-    const firma = `${valido.nome} ${valido.iniziale}. (${valido.classe}ª)`;
+    const firmaVoce = valido.classe === DOCENTE ? firma(valido) : `${firma(valido)} (${valido.classe}ª)`;
     if (esito === "doppio") {
-      return json({ ok: true, firma, messaggio: "Sei già nella lista: il tuo nome compare appena un docente lo approva." });
+      return json({ ok: true, firma: firmaVoce, messaggio: "Sei già nella lista: il tuo nome compare appena un docente lo approva." });
     }
     if (esito === "piena") {
       return json({ ok: false, messaggio: "La Hall of Fame è piena! Avvisa i tuoi prof." }, 507);
     }
     return json({
       ok: true,
-      firma,
-      messaggio: `Iscrizione ricevuta, ${valido.nome}! Il tuo nome compare nella Hall of Fame appena un docente lo approva.`,
+      firma: firmaVoce,
+      messaggio: `Iscrizione ricevuta, ${valido.classe === DOCENTE ? firma(valido) : valido.nome}! Il tuo nome compare nella Hall of Fame appena un docente lo approva.`,
     });
   } catch (e) {
     return erroreServer(e);

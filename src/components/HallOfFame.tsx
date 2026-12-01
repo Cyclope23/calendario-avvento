@@ -57,10 +57,10 @@ export default function HallOfFame() {
               <span className={stili.posto} aria-hidden="true">
                 {MEDAGLIE[i] ?? `${i + 1}.`}
               </span>
-              <b>
-                {v.nome} {v.iniziale}.
-              </b>
-              <span className={stili.classe}>{INFO_CLASSI[v.classe]?.ordinale ?? v.classe}</span>
+              <b>{v.classe === "docente" ? `Prof. ${v.nome}` : `${v.nome} ${v.iniziale}.`}</b>
+              <span className={stili.classe} data-docente={v.classe === "docente" || undefined}>
+                {v.classe === "docente" ? "Docente" : (INFO_CLASSI[v.classe]?.ordinale ?? v.classe)}
+              </span>
               <small>{data.format(new Date(v.quando))}</small>
             </li>
           ))}

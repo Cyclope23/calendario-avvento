@@ -4,6 +4,7 @@ import {
   albumCompleto,
   cacciaVerificata,
   chiaveCaccia,
+  firma,
   giaIscritto,
   nuovaVoce,
   nuovoTokenCaccia,
@@ -23,6 +24,14 @@ describe("iscrizione alla Hall of Fame", () => {
     });
     expect(validaIscrizione({ nome: "anna maria", iniziale: "d", classe: "3" })).toMatchObject({ nome: "Anna Maria" });
     expect(validaIscrizione({ nome: "niccolò", iniziale: "Ç", classe: "5" })).toMatchObject({ nome: "Niccolò", iniziale: "Ç" });
+  });
+
+  it("i docenti si firmano con il solo cognome: «Prof. Palma»", () => {
+    const esito = validaIscrizione({ nome: "palma", iniziale: "", classe: "docente" });
+    expect(esito).toEqual({ ok: true, nome: "Palma", iniziale: "", classe: "docente" });
+    expect(esito.ok && firma(esito)).toBe("Prof. Palma");
+    expect(firma({ nome: "Giulia", iniziale: "R", classe: "4" })).toBe("Giulia R.");
+    expect(validaIscrizione({ nome: "Prof. Palma", iniziale: "", classe: "docente" }).ok).toBe(false);
   });
 
   it("rifiuta cognomi interi, simboli, HTML e classi inesistenti", () => {

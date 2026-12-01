@@ -165,6 +165,7 @@ function IscrizioneFama({ medaglie }: { medaglie: string[] }) {
   const [nome, setNome] = useState("");
   const [iniziale, setIniziale] = useState("");
   const [classe, setClasse] = useState("");
+  const docente = classe === "docente";
   const [esito, setEsito] = useState<{ ok: boolean; testo: string } | null>(null);
   const [attesa, setAttesa] = useState(false);
 
@@ -206,13 +207,22 @@ function IscrizioneFama({ medaglie }: { medaglie: string[] }) {
           </p>
           <form onSubmit={invia}>
             <label>
-              Nome
-              <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={20} required autoComplete="given-name" placeholder="Giulia" />
+              {docente ? "Cognome" : "Nome"}
+              <input
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                maxLength={20}
+                required
+                autoComplete={docente ? "family-name" : "given-name"}
+                placeholder={docente ? "Palma" : "Giulia"}
+              />
             </label>
-            <label>
-              Iniziale del cognome
-              <input value={iniziale} onChange={(e) => setIniziale(e.target.value.slice(0, 1))} maxLength={1} required placeholder="R" />
-            </label>
+            {!docente && (
+              <label>
+                Iniziale del cognome
+                <input value={iniziale} onChange={(e) => setIniziale(e.target.value.slice(0, 1))} maxLength={1} required placeholder="R" />
+              </label>
+            )}
             <label>
               Classe
               <select value={classe} onChange={(e) => setClasse(e.target.value)} required>
@@ -222,6 +232,7 @@ function IscrizioneFama({ medaglie }: { medaglie: string[] }) {
                     {INFO_CLASSI[c].ordinale}
                   </option>
                 ))}
+                <option value="docente">Docente</option>
               </select>
             </label>
             <button type="submit" disabled={attesa}>
