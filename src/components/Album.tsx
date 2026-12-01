@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ascolta, scriviMemoria, useMemoria, useSoloTocco } from "@/lib/cliente";
 import { CLASSI, INFO_CLASSI } from "@/lib/config";
-import { riscatta, scopri, SEGRETI, SEGRETI_DA_TELEFONO, useSegretiTrovati } from "@/lib/segreti";
+import { OBBLIGATORI, obbligatoriTrovati, riscatta, scopri, SEGRETI, SEGRETI_DA_TELEFONO, useSegretiTrovati } from "@/lib/segreti";
 
 type ConPermesso = typeof DeviceMotionEvent & { requestPermission?: () => Promise<"granted" | "denied"> };
 
@@ -55,12 +55,14 @@ export default function Album() {
   };
 
   if (!trovati.length && !aperto) return null;
-  const tutti = trovati.length === SEGRETI.length;
+  const fatti = obbligatoriTrovati(trovati);
+  const totale = OBBLIGATORI.length;
+  const tutti = fatti === totale;
 
   return (
     <>
       <button type="button" className="album-bottone" onClick={() => setAperto(true)} aria-label="Apri l'album dei segreti">
-        <span aria-hidden="true">{tutti ? "🏆" : "🏅"}</span> {trovati.length}/{SEGRETI.length}
+        <span aria-hidden="true">{tutti ? "🏆" : "🏅"}</span> {fatti}/{totale}
       </button>
 
       {aperto && (
@@ -83,10 +85,14 @@ export default function Album() {
                 <>Li hai trovati tutti: sei ufficialmente <b>Capo Elfo Hacker</b>. 🏆</>
               ) : (
                 <>
-                  Hai trovato <b>{trovati.length}</b> segreti su {SEGRETI.length}. Gli indizi sono vaghi apposta.
+                  Hai trovato <b>{fatti}</b> segreti su {totale}. Gli indizi sono vaghi apposta.
                   Completa l&rsquo;album per entrare nella <Link href="/hall-of-fame">Hall of Fame</Link> 🏆
                 </>
               )}
+            </p>
+            <p className="album-nota-bonus">
+              Le medaglie <b>bonus 📱</b> si trovano solo con il telefono in mano: non servono per completare
+              l&rsquo;album né per la Hall of Fame.
             </p>
             {tocco && !tutti && (
               <p className="album-consiglio">
@@ -103,6 +109,7 @@ export default function Album() {
                     <span aria-hidden="true">{trovato ? s.icona : "❔"}</span>
                     <b>
                       {trovato ? s.nome : "???"}
+                      {s.bonus && <span className="album-bonus"> bonus 📱</span>}
                       {tocco && s.tastiera && !trovato && (
                         <span className="album-tastiera" title="Serve una tastiera" aria-label="(serve una tastiera)">
                           {" "}⌨️

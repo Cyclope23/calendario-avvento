@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ID_SEGRETI } from "./elenco-segreti";
+import { ID_OBBLIGATORI } from "./elenco-segreti";
 import {
   albumCompleto,
   cacciaVerificata,
@@ -34,9 +34,10 @@ describe("iscrizione alla Hall of Fame", () => {
     expect(validaIscrizione(null).ok).toBe(false);
   });
 
-  it("chiede tutte le medaglie dell'album", () => {
-    expect(albumCompleto([...ID_SEGRETI])).toBe(true);
-    expect(albumCompleto(ID_SEGRETI.slice(1))).toBe(false);
+  it("chiede tutte le medaglie obbligatorie, non il bonus del telefono", () => {
+    expect(albumCompleto([...ID_OBBLIGATORI])).toBe(true);
+    expect(ID_OBBLIGATORI).not.toContain("scuoti");
+    expect(albumCompleto(ID_OBBLIGATORI.slice(1))).toBe(false);
     expect(albumCompleto("tutte")).toBe(false);
   });
 

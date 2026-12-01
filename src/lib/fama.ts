@@ -4,7 +4,7 @@ import path from "node:path";
 import { tipoArchivio } from "./archivio";
 import { codiceTesoro } from "./caccia";
 import { CLASSI } from "./config";
-import { ID_SEGRETI } from "./elenco-segreti";
+import { ID_OBBLIGATORI } from "./elenco-segreti";
 import { creaTokenFino, verificaToken } from "./sessione";
 
 /**
@@ -68,11 +68,11 @@ export function validaIscrizione(dati: unknown): EsitoIscrizione {
   return { ok: true, nome: maiuscolaIniziale(nome), iniziale: iniziale.toUpperCase(), classe };
 }
 
-/** Lo studente dichiara di avere tutte le medaglie (controllo di cortesia: l'album è nel browser). */
+/** Lo studente dichiara di avere tutte le medaglie obbligatorie (i bonus no: controllo di cortesia, l'album è nel browser). */
 export function albumCompleto(medaglie: unknown): boolean {
   if (!Array.isArray(medaglie)) return false;
   const trovate = new Set(medaglie.filter((m): m is string => typeof m === "string"));
-  return ID_SEGRETI.every((id) => trovate.has(id));
+  return ID_OBBLIGATORI.every((id) => trovate.has(id));
 }
 
 /** Stessa persona già iscritta (nome, iniziale e classe uguali). */

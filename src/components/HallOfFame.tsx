@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { INFO_CLASSI } from "@/lib/config";
-import { SEGRETI } from "@/lib/elenco-segreti";
+import { OBBLIGATORI } from "@/lib/elenco-segreti";
 import stili from "./HallOfFame.module.css";
 
 interface Voce {
@@ -39,7 +39,7 @@ export default function HallOfFame() {
       </p>
       <h1>Hall of Fame</h1>
       <p className={stili.sottotitolo}>
-        Capi Elfi Hacker: hanno trovato tutti i {SEGRETI.length} segreti del calendario, compresi il forno della casella
+        Capi Elfi Hacker: hanno trovato tutti i {OBBLIGATORI.length} segreti del calendario, compresi il forno della casella
         25 e il tesoro alla fine della caccia.
       </p>
 

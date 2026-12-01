@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { avvisa, leggiMemoria, scriviMemoria, soloTocco, useMemoria } from "./cliente";
 import { cannoni } from "./coriandoli";
-import { SEGRETI } from "./elenco-segreti";
+import { OBBLIGATORI, obbligatoriTrovati, SEGRETI } from "./elenco-segreti";
 
-export { SEGRETI, type Segreto } from "./elenco-segreti";
+export { OBBLIGATORI, obbligatoriTrovati, SEGRETI, type Segreto } from "./elenco-segreti";
 
 /**
  * Album dei segreti: ogni easter egg trovato vale una medaglia.
@@ -48,11 +48,15 @@ export function scopri(id: string): boolean {
 
   const nuovi = [...trovati, id];
   scriviMemoria(CHIAVE, JSON.stringify(nuovi));
-  if (nuovi.length === SEGRETI.length) {
+  const totale = OBBLIGATORI.length;
+  const fatti = obbligatoriTrovati(nuovi);
+  if (segreto.bonus) {
+    avvisa(`Medaglia bonus: ${segreto.nome}! Non serve per l'album, ma fa sempre la sua figura.`, segreto.icona);
+  } else if (fatti === totale) {
     cannoni();
-    avvisa(`Album completo: ${SEGRETI.length} segreti su ${SEGRETI.length}. Sei ufficialmente Capo Elfo Hacker!`, "🏆");
+    avvisa(`Album completo: ${totale} segreti su ${totale}. Sei ufficialmente Capo Elfo Hacker!`, "🏆");
   } else {
-    avvisa(`Segreto trovato: ${segreto.nome} (${nuovi.length} di ${SEGRETI.length})`, segreto.icona);
+    avvisa(`Segreto trovato: ${segreto.nome} (${fatti} di ${totale})`, segreto.icona);
     consigliaComputer();
   }
   return true;

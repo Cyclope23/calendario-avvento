@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { emetti, suona } from "@/lib/cliente";
-import { riscatta, scopri, SEGRETI, segretiTrovati } from "@/lib/segreti";
+import { OBBLIGATORI, obbligatoriTrovati, riscatta, scopri, segretiTrovati } from "@/lib/segreti";
 
 const BENVENUTO = [
   "ElfOS 25.12 (kernel renna-6.1) — Officina di Babbo Natale",
@@ -159,7 +159,7 @@ function esegui(riga: string): Esito | null | typeof USCITA {
     case "segreti":
     case "album":
       emetti("album");
-      return `Hai trovato ${segretiTrovati().length} segreti su ${SEGRETI.length}. Apro l'album…`;
+      return `Hai trovato ${obbligatoriTrovati(segretiTrovati())} segreti su ${OBBLIGATORI.length}. Apro l'album…`;
     case "forno":
       return fetch("/api/forno", { cache: "no-store" })
         .then((r) => r.json())

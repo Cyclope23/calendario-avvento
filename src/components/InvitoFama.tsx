@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { emetti } from "@/lib/cliente";
-import { SEGRETI, useSegretiTrovati } from "@/lib/segreti";
+import { OBBLIGATORI, obbligatoriTrovati, useSegretiTrovati } from "@/lib/segreti";
 import stili from "./Calendario.module.css";
 
 /** Invito alla caccia ai segreti: quanti sono già nella Hall of Fame e a che punto è l'album di chi guarda. */
 export default function InvitoFama() {
-  const trovati = useSegretiTrovati().length;
-  const totale = SEGRETI.length;
+  const trovati = obbligatoriTrovati(useSegretiTrovati());
+  const totale = OBBLIGATORI.length;
   const [iscritti, setIscritti] = useState<number | null>(null);
 
   useEffect(() => {
@@ -48,7 +48,8 @@ export default function InvitoFama() {
             <>Non hai ancora trovato nessun segreto. Guardati intorno: anche la luna ha qualcosa da dire… 🌙</>
           ) : trovati < totale ? (
             <>
-              Sei a <b>{trovati}</b> su {totale}: te ne mancano {totale - trovati}.{" "}
+              Sei a <b>{trovati}</b> su {totale}:{" "}
+              {totale - trovati === 1 ? "te ne manca solo uno!" : `te ne mancano ${totale - trovati}.`}{" "}
               <button type="button" onClick={() => emetti("album")}>
                 Apri l&rsquo;album
               </button>

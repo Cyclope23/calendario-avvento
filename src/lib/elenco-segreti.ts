@@ -10,6 +10,12 @@ export interface Segreto {
   indizio: string;
   /** Serve una tastiera vera (o gli strumenti per sviluppatori): da telefono non si trova. */
   tastiera?: true;
+  /**
+   * Medaglia bonus: si trova solo con un sensore che i computer non hanno (agitare il telefono).
+   * Resta nell'album ma non serve per completarlo né per la Hall of Fame: l'album sta nel browser
+   * di ogni dispositivo, e nessun dispositivo da solo può trovarle tutte.
+   */
+  bonus?: true;
 }
 
 export const SEGRETI: Segreto[] = [
@@ -26,7 +32,7 @@ export const SEGRETI: Segreto[] = [
   { id: "grinch", nome: "Furto di luci", icona: "🎄", indizio: "Nomina il nemico del Natale e vedrai.", tastiera: true },
   { id: "prof", nome: "Docenti in transito", icona: "🧑‍🏫", indizio: "Chi ha fatto questo calendario? Scrivilo in quattro lettere.", tastiera: true },
   { id: "frase", nome: "Imitatore", icona: "🗣️", indizio: "Ogni prof ha la sua frase. Prova con un cognome.", tastiera: true },
-  { id: "scuoti", nome: "Agitatore", icona: "📱", indizio: "Con il telefono in mano, la neve si può… scuotere." },
+  { id: "scuoti", nome: "Agitatore", icona: "📱", indizio: "Con il telefono in mano, la neve si può… scuotere.", bonus: true },
   { id: "console", nome: "Ispettore", icona: "🧑‍💻", indizio: "Negli strumenti per sviluppatori c'è una funzione che ti aspetta.", tastiera: true },
   { id: "cioccolata", nome: "Sommelier di cioccolata", icona: "☕", indizio: "Un'API che non serve caffè. Codice di stato 418." },
   { id: "robots", nome: "Robot gentile", icona: "🤖", indizio: "C'è un file che dice ai motori di ricerca dove non andare." },
@@ -35,4 +41,11 @@ export const SEGRETI: Segreto[] = [
   { id: "pasticcere", nome: "Pasticcere", icona: "🥧", indizio: "Una ricetta in due ingredienti: il forno si accende prima di Natale… per pochi.", tastiera: true },
 ];
 
-export const ID_SEGRETI: string[] = SEGRETI.map((s) => s.id);
+/** Le medaglie che servono per completare l'album (tutte tranne i bonus). */
+export const OBBLIGATORI: Segreto[] = SEGRETI.filter((s) => !s.bonus);
+export const ID_OBBLIGATORI: string[] = OBBLIGATORI.map((s) => s.id);
+
+/** Quante medaglie obbligatorie ci sono fra quelle trovate. */
+export function obbligatoriTrovati(trovati: string[]): number {
+  return trovati.filter((id) => ID_OBBLIGATORI.includes(id)).length;
+}

@@ -834,6 +834,19 @@ button {
   margin: 4px 0 16px;
 }
 
+.album-bonus {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--verde);
+  white-space: nowrap;
+}
+
+.album-nota-bonus {
+  margin: -4px 0 14px;
+  font-size: 0.82rem;
+  color: #5b4636;
+}
+
 .album-consiglio {
   margin: -4px 0 14px;
   padding: 8px 12px;
