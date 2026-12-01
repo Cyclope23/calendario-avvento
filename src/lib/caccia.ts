@@ -83,6 +83,7 @@ export function segretoDelCodice(codice: unknown, codiceTesoro: string): string 
   const c = codice.trim().toUpperCase();
   if (c === "TEIERA-418") return "cioccolata";
   if (c === "ROBOT-GENTILE") return "robots";
+  if (c === "SORGENTE-APERTO") return "sorgente"; // sta nel README del repository su GitHub
   if (c === codiceTesoro.trim().toUpperCase()) return "caccia";
   return null;
 }

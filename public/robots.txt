@@ -11,3 +11,6 @@ Disallow: /api/
 #
 # P.S. Il forno della casella 25 non si accende prima di Natale.
 # Chi conosce la ricetta, però… (gli elfi tengono le ricette in file che non si vedono)
+#
+# P.P.S. Ctrl+U ti mostra la pagina, non il codice con cui è fatta.
+# Quello vive su un sito dove i progetti open source hanno come mascotte un gatto-polpo. 🐙

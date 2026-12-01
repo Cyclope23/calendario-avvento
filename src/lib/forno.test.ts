@@ -4,8 +4,8 @@ import { creaTokenFino } from "./sessione";
 
 describe("ricetta del forno (casella 25)", () => {
   it("legge i due ingredienti dalla variabile, altrimenti usa quella di riserva", () => {
-    expect(ricetta("noce-moscata")).toEqual(["NOCE", "MOSCATA"]);
-    expect(ricetta(" miele  vaniglia ")).toEqual(["MIELE", "VANIGLIA"]);
+    expect(ricetta("uva-passa")).toEqual(["UVA", "PASSA"]);
+    expect(ricetta(" miele  anice ")).toEqual(["MIELE", "ANICE"]);
     expect(ricetta(undefined)).toEqual(["CANNELLA", "ZENZERO"]);
     expect(ricetta("uno-due-tre")).toEqual(["CANNELLA", "ZENZERO"]);
   });
@@ -40,7 +40,7 @@ describe("apertura della casella 25", () => {
     expect(fornoAperto(vigilia, anno, nuovoTokenForno(anno))).toBe(true);
     expect(fornoAperto(vigilia, anno, "9999999999999.falso")).toBe(false);
     // firmato con un'altra ricetta: non vale
-    const altro = creaTokenFino(chiaveForno(["MIELE", "VANIGLIA"]), scadenzaForno(anno));
+    const altro = creaTokenFino(chiaveForno(["MIELE", "ANICE"]), scadenzaForno(anno));
     expect(fornoAperto(vigilia, anno, altro)).toBe(false);
   });
 

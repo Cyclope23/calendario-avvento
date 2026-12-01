@@ -34,6 +34,7 @@ describe("caccia al tesoro", () => {
   it("codici dell'album: validi, maiuscole/minuscole indifferenti, sconosciuti rifiutati", () => {
     expect(segretoDelCodice("teiera-418", "T")).toBe("cioccolata");
     expect(segretoDelCodice(" ROBOT-GENTILE ", "T")).toBe("robots");
+    expect(segretoDelCodice("sorgente-aperto", "T")).toBe("sorgente");
     expect(segretoDelCodice("tesoro-1b5", "TESORO-1B5")).toBe("caccia");
     expect(segretoDelCodice("TESORO-1B5", "ALTRO-CODICE")).toBeNull();
     expect(segretoDelCodice("a caso", "T")).toBeNull();

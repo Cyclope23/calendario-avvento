@@ -85,7 +85,7 @@ function esegui(riga: string): Esito | null | typeof USCITA {
         "  forno              com'è messo il forno della casella 25",
         "  xxd -r -p <hex>    trasforma byte esadecimali in testo",
         "  base64 -d <testo>  decodifica un testo in base64",
-        "  git log | top | traceroute polo-nord | ssh babbo@polo-nord",
+        "  git log | git remote -v | top | traceroute polo-nord | ssh babbo@polo-nord",
         "  neve | slitta | stella | jingle | prof | matrix | sl",
         "  ping polo-nord     controlla la connessione",
         "  whoami | history | clear | exit",
@@ -203,7 +203,16 @@ function esegui(riga: string): Esito | null | typeof USCITA {
         "Volevi scrivere «ls»? Intanto è partita la slitta."
       );
     case "git":
-      if (argomenti[0] !== "log") return "git: prova «git log»";
+      if (argomenti[0] === "remote") {
+        return [
+          "origin  https://github.com/█████████/calendario-avvento.git (fetch)",
+          "origin  https://github.com/█████████/calendario-avvento.git (push)",
+          "",
+          "Il nome utente l'hanno oscurato gli elfi della sicurezza. Però si lasciano scappare un indovinello:",
+          "ha un occhio solo, come i giganti dell'Odissea, e porta sulla maglia il numero 23.",
+        ].join("\n");
+      }
+      if (argomenti[0] !== "log") return "git: prova «git log» oppure «git remote -v»";
       return [
         "commit 25122026 (HEAD -> natale)",
         "Author: Babbo Natale <babbo@polo-nord>",
@@ -216,6 +225,8 @@ function esegui(riga: string): Esito | null | typeof USCITA {
         "commit 06122026",
         "Author: Il Grinch <grinch@monte-briciolaio>",
         "    revert: \"Natale\"   ← respinto in code review",
+        "",
+        "(Questo è il log degli elfi. Quello vero, con il codice del calendario, sta su un server remoto: git remote -v)",
       ].join("\n");
     case "top":
     case "ps":

@@ -23,7 +23,7 @@ o chiamare le API a mano non serve a nulla.
 - **Per i docenti** — console protetta da password: si carica un file JSON, il sistema lo controlla
   (errori spiegati attività per attività), mostra l'anteprima e pubblica. Tabella di ciò che è caricato,
   anteprima del calendario simulando un giorno qualsiasi, copia di sicurezza scaricabile.
-- **Album dei segreti** — il calendario nasconde 19 sorprese: parole magiche, un terminale, una caccia al
+- **Album dei segreti** — il calendario nasconde 20 sorprese: parole magiche, un terminale, una caccia al
   tesoro in 5 tappe che fa usare sorgente, intestazioni HTTP, base64 e richieste POST. Ogni segreto trovato
   vale una medaglia (l'album resta sul dispositivo dello studente). Qui non diciamo dove sono. 😉
 - **Hall of Fame** — chi completa l'album lascia nome, iniziale e classe (`/hall-of-fame`). Il server
@@ -246,6 +246,18 @@ src/components/Scherzo.tsx   le caselle scherzo
 src/components/          interfaccia, effetti natalizi, sorprese
 public/emoji/            emoji animate
 ```
+
+## Per gli studenti arrivati fin qui 🐙
+
+Complimenti: hai trovato il codice sorgente del calendario. È proprio così che si lavora nell'open source:
+si legge il codice degli altri, si capisce come funziona, si impara.
+
+Codice per l'album dei segreti: **`SORGENTE-APERTO`** (sul calendario digita `sudo`, poi `riscatta SORGENTE-APERTO`,
+oppure scrivilo nel campo «Hai trovato un codice in giro?» dell'album).
+
+Ora puoi leggere come sono fatti tutti gli easter egg. Ma attenzione: la ricetta del forno della casella 25 e il codice
+finale della caccia al tesoro qui **non ci sono**. Stanno nelle variabili d'ambiente del server, e per entrare nella
+Hall of Fame servono quelli veri. Il codice ti dice *dove* cercare, non ti regala la risposta.
 
 ## Riconoscimenti
 
