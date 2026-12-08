@@ -5,6 +5,7 @@ import { tipoArchivio } from "./archivio";
 import { codiceTesoro } from "./caccia";
 import { CLASSI } from "./config";
 import { ID_OBBLIGATORI } from "./elenco-segreti";
+import { CHIAVE_FAMA, leggiTesto, scriviTesto } from "./redis";
 import { creaTokenFino, verificaToken } from "./sessione";
 
 /**
@@ -146,6 +147,10 @@ function controlla(dati: unknown): VoceFama[] {
 
 export async function leggiFama(): Promise<VoceFama[]> {
   try {
+    if (tipoArchivio() === "redis") {
+      const testo = await leggiTesto(CHIAVE_FAMA);
+      return testo === null ? [] : controlla(JSON.parse(testo));
+    }
     if (tipoArchivio() === "blob") {
       const { get } = await import("@vercel/blob");
       const r = await get(PERCORSO_BLOB, { access: accessoBlob(), useCache: false });
@@ -161,6 +166,10 @@ export async function leggiFama(): Promise<VoceFama[]> {
 
 async function scriviFama(voci: VoceFama[]): Promise<void> {
   const testo = JSON.stringify(voci, null, 2);
+  if (tipoArchivio() === "redis") {
+    await scriviTesto(CHIAVE_FAMA, testo);
+    return;
+  }
   if (tipoArchivio() === "blob") {
     const { put } = await import("@vercel/blob");
     await put(PERCORSO_BLOB, testo, {

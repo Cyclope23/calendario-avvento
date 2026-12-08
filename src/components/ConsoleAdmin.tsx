@@ -38,7 +38,7 @@ function nomeScherzo(v: string | null | undefined): string {
 }
 
 interface Dati {
-  archivio: "file" | "blob";
+  archivio: "file" | "blob" | "redis";
   scrivibile: boolean;
   aggiornato: string | null;
   totale: number;
@@ -329,8 +329,8 @@ function Stato({ dati }: { dati: Dati }) {
       </div>
       <div data-allarme={!dati.scrivibile || undefined}>
         <span>Archivio</span>
-        <b>{dati.archivio === "blob" ? "Vercel Blob" : "File sul server"}</b>
-        <em>{dati.scrivibile ? "pronto" : "NON scrivibile: serve uno store Blob"}</em>
+        <b>{dati.archivio === "redis" ? "Redis (Upstash)" : dati.archivio === "blob" ? "Vercel Blob" : "File sul server"}</b>
+        <em>{dati.scrivibile ? "pronto" : "NON scrivibile: serve un database Redis"}</em>
       </div>
     </section>
   );

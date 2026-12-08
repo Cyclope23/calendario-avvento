@@ -2,6 +2,16 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { tipoArchivio } from "./archivio";
 import { normalizzaNomeFoto } from "./config";
+import {
+  CHIAVE_FOTO,
+  CHIAVE_FRASI,
+  campiTabella,
+  eliminaCampo,
+  leggiCampo,
+  leggiTesto,
+  scriviCampo,
+  scriviTesto,
+} from "./redis";
 
 export { normalizzaNomeFoto };
 
@@ -10,7 +20,7 @@ export { normalizzaNomeFoto };
  *
  * Stesso principio delle attività: NON stanno nel repository né nella cartella pubblica.
  *  - in locale: file immagine dentro la cartella dei dati (es. data/rossi.png)
- *  - su Vercel: store Blob privato
+ *  - su Vercel: Redis (una tabella nome → immagine in base64) oppure store Blob privato
  * Si vedono negli scherzi e in un easter egg: arrivano al browser solo attraverso /api/foto.
  */
 
@@ -44,14 +54,18 @@ function accessoBlob(): "private" | "public" {
   return process.env.AVVENTO_BLOB_ACCESS === "public" ? "public" : "private";
 }
 
-/** nome → percorso (file locale) o pathname (Blob) */
+/** nome → percorso (file locale), pathname (Blob) o campo della tabella (Redis) */
 let cache: { voci: Map<string, string>; letto: number } | null = null;
 
 async function indice(): Promise<Map<string, string>> {
   if (cache && Date.now() - cache.letto < DURATA_CACHE_MS) return cache.voci;
   const voci = new Map<string, string>();
 
-  if (tipoArchivio() === "blob") {
+  if (tipoArchivio() === "redis") {
+    for (const nome of await campiTabella(CHIAVE_FOTO)) {
+      if (NOME_VALIDO.test(nome)) voci.set(nome, nome);
+    }
+  } else if (tipoArchivio() === "blob") {
     const { list } = await import("@vercel/blob");
     const { blobs } = await list({ prefix: PREFISSO_BLOB, limit: 200 });
     for (const b of blobs) {
@@ -86,7 +100,11 @@ export async function leggiFoto(nome: string): Promise<{ tipo: string; dati: Uin
   if (!dove) return null;
 
   let dati: Uint8Array;
-  if (tipoArchivio() === "blob") {
+  if (tipoArchivio() === "redis") {
+    const base64 = await leggiCampo(CHIAVE_FOTO, dove);
+    if (base64 === null) return null;
+    dati = new Uint8Array(Buffer.from(base64, "base64"));
+  } else if (tipoArchivio() === "blob") {
     const { get } = await import("@vercel/blob");
     const r = await get(dove, { access: accessoBlob() });
     if (!r || r.statusCode !== 200 || !r.stream) return null;
@@ -106,7 +124,9 @@ export async function leggiFoto(nome: string): Promise<{ tipo: string; dati: Uin
 export async function eliminaFoto(nome: string): Promise<boolean> {
   const dove = (await indice()).get(nome);
   if (!dove) return false;
-  if (tipoArchivio() === "blob") {
+  if (tipoArchivio() === "redis") {
+    await eliminaCampo(CHIAVE_FOTO, dove);
+  } else if (tipoArchivio() === "blob") {
     const { del } = await import("@vercel/blob");
     await del(dove);
   } else {
@@ -122,7 +142,9 @@ export async function salvaFoto(nome: string, dati: Uint8Array): Promise<void> {
 
   await eliminaFoto(nome); // una sola foto per nome, anche se cambia formato
 
-  if (tipoArchivio() === "blob") {
+  if (tipoArchivio() === "redis") {
+    await scriviCampo(CHIAVE_FOTO, nome, Buffer.from(dati).toString("base64"));
+  } else if (tipoArchivio() === "blob") {
     const { put } = await import("@vercel/blob");
     await put(`${PREFISSO_BLOB}${nome}.${formato}`, Buffer.from(dati), {
       access: accessoBlob(),
@@ -166,7 +188,10 @@ export async function leggiFrasi(): Promise<Record<string, string[]>> {
   if (cacheFrasi && Date.now() - cacheFrasi.letto < DURATA_CACHE_MS) return cacheFrasi.dati;
   let dati: Record<string, string[]> = {};
   try {
-    if (tipoArchivio() === "blob") {
+    if (tipoArchivio() === "redis") {
+      const testo = await leggiTesto(CHIAVE_FRASI);
+      if (testo !== null) dati = controllaFrasi(JSON.parse(testo));
+    } else if (tipoArchivio() === "blob") {
       const { get } = await import("@vercel/blob");
       const r = await get(FRASI_BLOB, { access: accessoBlob(), useCache: false });
       if (r && r.statusCode === 200 && r.stream) dati = controllaFrasi(JSON.parse(await new Response(r.stream).text()));
@@ -189,7 +214,9 @@ export async function salvaFrasi(nome: string, frasi: string[]): Promise<Record<
   else delete tutte[nome];
 
   const testo = JSON.stringify(tutte, null, 2);
-  if (tipoArchivio() === "blob") {
+  if (tipoArchivio() === "redis") {
+    await scriviTesto(CHIAVE_FRASI, testo);
+  } else if (tipoArchivio() === "blob") {
     const { put } = await import("@vercel/blob");
     await put(FRASI_BLOB, testo, { access: accessoBlob(), allowOverwrite: true, addRandomSuffix: false, contentType: "application/json" });
   } else {

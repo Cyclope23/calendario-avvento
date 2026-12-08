@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^2.9.0",
     "canvas-confetti": "^1.9.4",
     "highlight.js": "^11.12.0",

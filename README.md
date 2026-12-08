@@ -195,11 +195,16 @@ Variabili d'ambiente (vedi [`.env.example`](.env.example)):
 | `RICETTA_FORNO` | facoltativa, i due ingredienti che aprono la casella 25 prima di Natale, nel formato `PRIMO-SECONDO` (così non coincidono con quelli scritti in questo repository) |
 
 **Su Vercel** (consigliato: HTTPS incluso, nessun server da custodire): importa questo repository, imposta
-`ADMIN_PASSWORD`, poi crea uno store **Blob con accesso privato** (Storage → Blob) e collegalo al progetto.
-La variabile `BLOB_READ_WRITE_TOKEN` viene aggiunta in automatico e l'app la usa al posto del file locale.
-Con la CLI: `vercel link`, `vercel blob create-store <nome> --access private --region fra1 --yes`,
+`ADMIN_PASSWORD`, poi collega al progetto un database **Upstash for Redis** (Storage → Marketplace, piano gratuito).
+Le variabili `KV_REST_API_URL` e `KV_REST_API_TOKEN` vengono aggiunte in automatico e l'app le usa al posto del
+file locale per attività, foto dei docenti e Hall of Fame.
+Con la CLI: `vercel link`, `vercel integration add upstash/upstash-kv --meta primaryRegion=fra1 -e production --no-env-pull`,
 `vercel env add ADMIN_PASSWORD --environment production --sensitive`. Collegando il repository GitHub,
 ogni push su `main` aggiorna il sito. Le funzioni girano a Francoforte (`vercel.json`).
+
+> **Perché non Vercel Blob?** L'app sa usare anche uno store Blob privato (`BLOB_READ_WRITE_TOKEN`), ma nel piano
+> gratuito il Blob include poche operazioni al mese: con una scuola intera che apre il calendario finiscono in
+> pochi giorni e lo store resta bloccato per 30 giorni (le API rispondono 503). Se ci sono entrambi, vince Redis.
 
 **Su un server proprio** (PC della scuola, VPS, Docker): `npm run build && npm start`.
 Le attività finiscono in `data/attivita.json`: la cartella deve essere scrivibile e sopravvivere ai riavvii.
@@ -229,7 +234,8 @@ l'anteprima di un giorno qualsiasi senza toccare nulla.
 | [Motion](https://motion.dev) | molle, ingressi a cascata, inclinazione 3D delle caselle, lettera che esce dalla casella, cifre a rullo |
 | [canvas-confetti](https://github.com/catdad/canvas-confetti) | coriandoli, fiocchi e stelle, fuochi d'artificio |
 | [markdown-it](https://github.com/markdown-it/markdown-it) + [highlight.js](https://highlightjs.org) | descrizioni in Markdown e codice evidenziato (lato server, HTML disattivato) |
-| [@vercel/blob](https://vercel.com/docs/vercel-blob) | archivio delle attività su Vercel |
+| [@upstash/redis](https://upstash.com/docs/redis/sdks/ts/overview) | archivio su Vercel (attività, foto, Hall of Fame) |
+| [@vercel/blob](https://vercel.com/docs/vercel-blob) | archivio alternativo su Vercel (store Blob privato) |
 | [Vitest](https://vitest.dev) | test automatici |
 
 Neve, luci, slitta, aurora e paesaggio sono disegnati a mano (canvas, SVG e CSS), senza immagini esterne.
@@ -237,7 +243,8 @@ Neve, luci, slitta, aurora e paesaggio sono disegnati a mano (canvas, SVG e CSS)
 ```
 src/lib/tempo.ts         regole delle date (funzioni pure, testate)
 src/lib/validazione.ts   controllo del file JSON
-src/lib/archivio.ts      salvataggio: file locale oppure Vercel Blob
+src/lib/archivio.ts      salvataggio: file locale, Redis oppure Vercel Blob
+src/lib/redis.ts         collegamento a Redis (Upstash)
 src/lib/auth.ts          accesso docenti
 src/lib/config.ts        classi e discipline: si cambiano qui
 src/lib/foto.ts          foto dei docenti per gli scherzi (archivio privato)

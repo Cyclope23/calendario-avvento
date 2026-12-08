@@ -92,7 +92,7 @@ export async function POST(request: Request) {
       {
         errore: "archivio",
         messaggio:
-          "Archivio non configurato: su Vercel crea uno store Blob (Storage → Blob, accesso privato), collegalo al progetto e rifai il deploy.",
+          "Archivio non configurato: su Vercel collega al progetto un database Redis (Storage → Upstash for Redis) e rifai il deploy.",
       },
       503,
     );
